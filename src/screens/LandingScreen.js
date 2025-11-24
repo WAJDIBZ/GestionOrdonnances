@@ -9,7 +9,6 @@ const { width, height } = Dimensions.get('window');
 const LandingScreen = ({ navigation }) => {
 
     return (
-    return (
         <LinearGradient
             colors={['#0f0c29', '#302b63', '#24243e']}
             start={{ x: 0, y: 0 }}
@@ -158,7 +157,6 @@ const LandingScreen = ({ navigation }) => {
                 </MotiView>
             </ScrollView>
         </LinearGradient>
-    );
     );
 };
 
