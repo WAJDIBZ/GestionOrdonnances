@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { MotiView } from 'moti';
 import { useCommande } from '../../context/CommandeContext';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -23,38 +24,86 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
 
     return (
         <ScreenWrapper>
-            <Card style={styles.headerCard}>
-                <View style={styles.row}>
-                    <Text style={styles.title}>Commande #{commande.id.slice(-4)}</Text>
-                    <Badge status={status} />
-                </View>
-                <Text style={styles.date}>{new Date(commande.dateCreation).toLocaleString()}</Text>
-                <Text style={styles.address}>Livraison : {commande.adresseLivraison}</Text>
-                {commande.note ? <Text style={styles.note}>Note : {commande.note}</Text> : null}
-            </Card>
+            <MotiView
+                from={{ opacity: 0, translateY: -20 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ type: 'spring' }}
+            >
+                <Card style={styles.headerCard}>
+                    <View style={styles.row}>
+                        <View>
+                            <Text style={styles.label}>Commande</Text>
+                            <Text style={styles.title}>#{commande.id.slice(-4)}</Text>
+                        </View>
+                        <Badge status={status} />
+                    </View>
+                    <View style={styles.divider} />
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>📅 Date :</Text>
+                        <Text style={styles.infoValue}>{new Date(commande.dateCreation).toLocaleString()}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>📍 Livraison :</Text>
+                        <Text style={styles.infoValue}>{commande.adresseLivraison}</Text>
+                    </View>
+                    {commande.note ? (
+                        <View style={styles.noteContainer}>
+                            <Text style={styles.noteLabel}>Note du patient :</Text>
+                            <Text style={styles.note}>{commande.note}</Text>
+                        </View>
+                    ) : null}
+                </Card>
+            </MotiView>
 
             <Text style={styles.sectionTitle}>Médicaments à préparer</Text>
-            <ScrollView style={styles.list}>
+            <ScrollView style={styles.list} contentContainerStyle={{ paddingBottom: 20 }}>
                 {commande.medicaments.map((med, index) => (
-                    <Card key={index} style={styles.medCard}>
-                        <Text style={styles.medName}>{med.nom}</Text>
-                        <Text>Dosage : {med.dosage}</Text>
-                        <Text>Qté : {med.quantiteParJour} x {med.duree} jours</Text>
-                    </Card>
+                    <MotiView
+                        key={index}
+                        from={{ opacity: 0, translateX: -20 }}
+                        animate={{ opacity: 1, translateX: 0 }}
+                        transition={{ delay: index * 100 + 300, type: 'spring' }}
+                    >
+                        <Card style={styles.medCard}>
+                            <View style={styles.medHeader}>
+                                <Text style={styles.medName}>{med.nom}</Text>
+                                <View style={styles.dosageBadge}>
+                                    <Text style={styles.dosageText}>{med.dosage}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.medDetailsContainer}>
+                                <Text style={styles.medDetail}>
+                                    <Text style={styles.medDetailLabel}>Durée : </Text>
+                                    {med.duree} jours
+                                </Text>
+                                <Text style={styles.medDetail}>
+                                    <Text style={styles.medDetailLabel}>Posologie : </Text>
+                                    {med.quantiteParJour}x / jour
+                                </Text>
+                            </View>
+                        </Card>
+                    </MotiView>
                 ))}
             </ScrollView>
 
-            <View style={styles.actions}>
+            <MotiView
+                from={{ opacity: 0, translateY: 20 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ delay: 500, type: 'spring' }}
+                style={styles.actions}
+            >
                 {status === 'en_attente' && (
                     <Button
                         title="Passer en Préparation"
                         onPress={() => handleStatusChange('en_preparation')}
+                        style={styles.actionButton}
                     />
                 )}
                 {status === 'en_preparation' && (
                     <Button
                         title="Marquer comme Prête"
                         onPress={() => handleStatusChange('prete')}
+                        style={styles.actionButton}
                     />
                 )}
                 {status === 'prete' && (
@@ -63,9 +112,10 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
                         variant="secondary"
                         disabled={true}
                         onPress={() => { }}
+                        style={styles.disabledButton}
                     />
                 )}
-            </View>
+            </MotiView>
         </ScreenWrapper>
     );
 };
@@ -75,50 +125,122 @@ const styles = StyleSheet.create({
         marginBottom: 20,
         borderLeftWidth: 4,
         borderLeftColor: '#FF9800',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
     },
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: 15,
+    },
+    label: {
+        fontSize: 12,
+        color: '#b8b8d1',
+        marginBottom: 2,
     },
     title: {
-        fontSize: 18,
+        fontSize: 24,
         fontWeight: 'bold',
+        color: '#fff',
     },
-    date: {
-        color: '#666',
-        marginBottom: 4,
+    divider: {
+        height: 1,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        marginBottom: 15,
     },
-    address: {
+    infoRow: {
+        flexDirection: 'row',
+        marginBottom: 8,
+    },
+    infoLabel: {
+        color: '#b8b8d1',
+        width: 100,
+        fontSize: 14,
+    },
+    infoValue: {
+        color: '#fff',
+        flex: 1,
+        fontSize: 14,
         fontWeight: '500',
+    },
+    noteContainer: {
+        marginTop: 10,
+        padding: 10,
+        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 152, 0, 0.3)',
+    },
+    noteLabel: {
+        color: '#FF9800',
+        fontSize: 12,
+        fontWeight: 'bold',
         marginBottom: 4,
     },
     note: {
         fontStyle: 'italic',
-        color: '#555',
-        marginTop: 4,
+        color: '#e0e0e0',
+        fontSize: 14,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'bold',
-        marginBottom: 10,
-        color: '#333',
+        marginBottom: 15,
+        color: '#fff',
+        marginTop: 10,
     },
     list: {
         flex: 1,
     },
     medCard: {
-        marginBottom: 8,
+        marginBottom: 12,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    },
+    medHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 12,
     },
     medName: {
         fontWeight: 'bold',
-        fontSize: 16,
+        fontSize: 18,
+        color: '#fff',
+    },
+    dosageBadge: {
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 6,
+    },
+    dosageText: {
+        color: '#b8b8d1',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+    medDetailsContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    medDetail: {
+        color: '#e0e0e0',
+        fontSize: 14,
+    },
+    medDetailLabel: {
+        color: '#b8b8d1',
     },
     actions: {
-        marginTop: 20,
-        marginBottom: 20,
+        marginTop: 10,
+        marginBottom: 10,
     },
+    actionButton: {
+        shadowColor: '#FF9800',
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+    },
+    disabledButton: {
+        opacity: 0.7,
+    }
 });
 
 export default PharmacienCommandeDetailScreen;

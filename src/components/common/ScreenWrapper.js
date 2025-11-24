@@ -9,13 +9,15 @@ const ScreenWrapper = ({ children, style }) => {
     return (
         <View style={styles.container}>
             <LinearGradient
-                colors={['#f5f7fa', '#c3cfe2']} // Light premium gradient
+                colors={['#0f0c29', '#302b63', '#24243e']} // Premium Dark Theme
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
                 style={styles.background}
             />
             <SafeAreaView style={[styles.safeArea, style]}>
                 {children}
             </SafeAreaView>
-            <StatusBar style="dark" />
+            <StatusBar style="light" />
         </View>
     );
 };

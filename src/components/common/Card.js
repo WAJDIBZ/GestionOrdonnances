@@ -13,7 +13,7 @@ const Card = ({ children, style }) => {
 
     return (
         <View style={[styles.container, style]}>
-            <BlurView intensity={80} tint="light" style={styles.blur}>
+            <BlurView intensity={30} tint="dark" style={styles.blur}>
                 {children}
             </BlurView>
         </View>
@@ -25,8 +25,8 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         overflow: 'hidden',
         marginBottom: 16,
-        backgroundColor: 'rgba(255, 255, 255, 0.6)', // Fallback / Base
-        borderColor: 'rgba(255, 255, 255, 0.3)',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)', // Dark theme glass
+        borderColor: 'rgba(255, 255, 255, 0.2)',
         borderWidth: 1,
         shadowColor: "#000",
         shadowOffset: {

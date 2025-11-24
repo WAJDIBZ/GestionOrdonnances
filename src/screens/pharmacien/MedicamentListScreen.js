@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { MotiView } from 'moti';
 import { useMedicament } from '../../context/MedicamentContext';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -16,32 +17,63 @@ const MedicamentListScreen = ({ navigation }) => {
     }, [navigation]);
 
     const handleDelete = async (id) => {
-        await deleteMedicament(id);
+        Alert.alert(
+            "Confirmation",
+            "Voulez-vous vraiment supprimer ce médicament ?",
+            [
+                { text: "Annuler", style: "cancel" },
+                {
+                    text: "Supprimer",
+                    style: "destructive",
+                    onPress: async () => await deleteMedicament(id)
+                }
+            ]
+        );
     };
 
-    const renderItem = ({ item }) => (
-        <Card style={styles.card}>
-            <View style={styles.row}>
-                <View>
-                    <Text style={styles.name}>{item.nom}</Text>
-                    <Text style={styles.details}>{item.dosage} - {item.forme}</Text>
-                    <Text style={styles.stock}>Stock: {item.qteStock}</Text>
+    const renderItem = ({ item, index }) => (
+        <MotiView
+            from={{ opacity: 0, translateY: 20 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={{ delay: index * 50, type: 'spring' }}
+        >
+            <Card style={styles.card}>
+                <View style={styles.row}>
+                    <View style={styles.infoContainer}>
+                        <Text style={styles.name}>{item.nom}</Text>
+                        <Text style={styles.details}>{item.dosage} • {item.forme}</Text>
+                        <View style={styles.stockBadge}>
+                            <Text style={styles.stockLabel}>Stock : </Text>
+                            <Text style={styles.stockValue}>{item.qteStock}</Text>
+                        </View>
+                    </View>
+                    <View style={styles.actions}>
+                        <TouchableOpacity
+                            onPress={() => navigation.navigate('MedicamentForm', { medicament: item })}
+                            style={styles.iconBtn}
+                        >
+                            <Text style={styles.editIcon}>✏️</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            onPress={() => handleDelete(item.id)}
+                            style={styles.iconBtn}
+                        >
+                            <Text style={styles.deleteIcon}>🗑️</Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
-                <View style={styles.actions}>
-                    <TouchableOpacity onPress={() => navigation.navigate('MedicamentForm', { medicament: item })}>
-                        <Text style={styles.editBtn}>✏️</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleDelete(item.id)}>
-                        <Text style={styles.deleteBtn}>🗑️</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
-        </Card>
+            </Card>
+        </MotiView>
     );
 
     return (
         <ScreenWrapper>
-            <View style={styles.header}>
+            <MotiView
+                from={{ opacity: 0, translateY: -20 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ type: 'spring' }}
+                style={styles.header}
+            >
                 <Text style={styles.title}>Stock Médicaments</Text>
                 <Button
                     title="+ Ajouter"
@@ -49,16 +81,17 @@ const MedicamentListScreen = ({ navigation }) => {
                     style={styles.addBtn}
                     textStyle={{ fontSize: 14 }}
                 />
-            </View>
+            </MotiView>
 
             {loading ? (
-                <Text>Chargement...</Text>
+                <Text style={styles.loadingText}>Chargement...</Text>
             ) : (
                 <FlatList
                     data={medicaments}
                     renderItem={renderItem}
                     keyExtractor={item => item.id}
                     contentContainerStyle={styles.list}
+                    ListEmptyComponent={<Text style={styles.empty}>Aucun médicament en stock.</Text>}
                 />
             )}
         </ScreenWrapper>
@@ -73,48 +106,84 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     title: {
-        fontSize: 22,
+        fontSize: 24,
         fontWeight: 'bold',
-        color: '#333',
+        color: '#fff',
     },
     addBtn: {
         paddingVertical: 8,
         paddingHorizontal: 16,
+        backgroundColor: '#4CAF50',
     },
     list: {
         paddingBottom: 20,
     },
     card: {
-        marginBottom: 10,
+        marginBottom: 12,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
     },
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
     },
+    infoContainer: {
+        flex: 1,
+    },
     name: {
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: 'bold',
-        color: '#333',
+        color: '#fff',
+        marginBottom: 4,
     },
     details: {
-        color: '#666',
+        color: '#b8b8d1',
+        fontSize: 14,
+        marginBottom: 8,
     },
-    stock: {
+    stockBadge: {
+        flexDirection: 'row',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        alignSelf: 'flex-start',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+    },
+    stockLabel: {
+        color: '#b8b8d1',
+        fontSize: 12,
+    },
+    stockValue: {
+        color: '#fff',
         fontWeight: 'bold',
-        color: '#2E7D32',
-        marginTop: 4,
+        fontSize: 12,
     },
     actions: {
         flexDirection: 'row',
+        alignItems: 'center',
     },
-    editBtn: {
-        fontSize: 20,
-        marginRight: 15,
+    iconBtn: {
+        padding: 8,
+        marginLeft: 8,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 20,
     },
-    deleteBtn: {
-        fontSize: 20,
-        color: 'red',
+    editIcon: {
+        fontSize: 18,
+    },
+    deleteIcon: {
+        fontSize: 18,
+    },
+    loadingText: {
+        color: '#fff',
+        textAlign: 'center',
+        marginTop: 20,
+    },
+    empty: {
+        textAlign: 'center',
+        marginTop: 40,
+        color: '#b8b8d1',
+        fontSize: 16,
     },
 });
 

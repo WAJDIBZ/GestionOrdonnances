@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
+import { MotiView } from 'moti';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/common/Card';
@@ -38,8 +39,6 @@ const CommandeCreateScreen = ({ route, navigation }) => {
             };
 
             await addCommande(newCommande);
-            // On web, Alert might behave differently, so we navigate immediately after alert or just navigate.
-            // Using a simple pattern that works on both:
             if (Platform.OS === 'web') {
                 window.alert('Succès : Votre commande a été envoyée !');
             } else {
@@ -53,47 +52,85 @@ const CommandeCreateScreen = ({ route, navigation }) => {
 
     return (
         <ScreenWrapper>
-            <ScrollView style={styles.scroll}>
-                <Card>
-                    <Text style={styles.title}>Nouvelle Commande</Text>
-                    <Text style={styles.subtitle}>Ordonnance du {new Date(ordonnance.date).toLocaleDateString()}</Text>
-                </Card>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+                <MotiView
+                    from={{ opacity: 0, translateY: -20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ type: 'spring' }}
+                >
+                    <Card style={styles.headerCard}>
+                        <Text style={styles.title}>Nouvelle Commande</Text>
+                        <Text style={styles.subtitle}>Ordonnance du {new Date(ordonnance.date).toLocaleDateString()}</Text>
+                    </Card>
+                </MotiView>
 
-                <Card>
-                    <Text style={styles.sectionTitle}>1. Choisir une pharmacie</Text>
-                    {PHARMACIES.map((pharma) => (
-                        <Button
-                            key={pharma.id}
-                            title={pharma.name}
-                            variant={selectedPharmacie.id === pharma.id ? 'primary' : 'secondary'}
-                            onPress={() => setSelectedPharmacie(pharma)}
-                            style={styles.pharmaBtn}
+                <MotiView
+                    from={{ opacity: 0, translateX: -20 }}
+                    animate={{ opacity: 1, translateX: 0 }}
+                    transition={{ delay: 200, type: 'spring' }}
+                >
+                    <Card style={styles.sectionCard}>
+                        <Text style={styles.sectionTitle}>1. Choisir une pharmacie</Text>
+                        {PHARMACIES.map((pharma) => (
+                            <Button
+                                key={pharma.id}
+                                title={pharma.name}
+                                variant={selectedPharmacie.id === pharma.id ? 'primary' : 'secondary'}
+                                onPress={() => setSelectedPharmacie(pharma)}
+                                style={styles.pharmaBtn}
+                            />
+                        ))}
+                        <View style={styles.selectedContainer}>
+                            <Text style={styles.selectedLabel}>Sélectionné : </Text>
+                            <Text style={styles.selectedPharma}>{selectedPharmacie.name}</Text>
+                        </View>
+                    </Card>
+                </MotiView>
+
+                <MotiView
+                    from={{ opacity: 0, translateX: 20 }}
+                    animate={{ opacity: 1, translateX: 0 }}
+                    transition={{ delay: 400, type: 'spring' }}
+                >
+                    <Card style={styles.sectionCard}>
+                        <Text style={styles.sectionTitle}>2. Livraison</Text>
+                        <Input
+                            label="Adresse de livraison"
+                            value={adresse}
+                            onChangeText={setAdresse}
+                            placeholder="Votre adresse..."
+                            multiline
+                            style={styles.inputContainer}
+                            inputStyle={styles.input}
+                            labelStyle={styles.label}
+                            placeholderTextColor="rgba(255,255,255,0.5)"
                         />
-                    ))}
-                    <Text style={styles.selectedPharma}>Sélectionné : {selectedPharmacie.name}</Text>
-                </Card>
+                        <Input
+                            label="Note pour le pharmacien (optionnel)"
+                            value={note}
+                            onChangeText={setNote}
+                            placeholder="Code porte, instructions..."
+                            multiline
+                            style={styles.inputContainer}
+                            inputStyle={styles.input}
+                            labelStyle={styles.label}
+                            placeholderTextColor="rgba(255,255,255,0.5)"
+                        />
+                    </Card>
+                </MotiView>
 
-                <Card>
-                    <Text style={styles.sectionTitle}>2. Livraison</Text>
-                    <Input
-                        label="Adresse de livraison"
-                        value={adresse}
-                        onChangeText={setAdresse}
-                        placeholder="Votre adresse..."
-                        multiline
+                <MotiView
+                    from={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 600, type: 'spring' }}
+                    style={styles.footer}
+                >
+                    <Button
+                        title="Valider la commande"
+                        onPress={handleCreate}
+                        style={styles.submitBtn}
                     />
-                    <Input
-                        label="Note pour le pharmacien (optionnel)"
-                        value={note}
-                        onChangeText={setNote}
-                        placeholder="Code porte, instructions..."
-                        multiline
-                    />
-                </Card>
-
-                <View style={styles.footer}>
-                    <Button title="Valider la commande" onPress={handleCreate} />
-                </View>
+                </MotiView>
             </ScrollView>
         </ScreenWrapper>
     );
@@ -103,33 +140,73 @@ const styles = StyleSheet.create({
     scroll: {
         flex: 1,
     },
+    scrollContent: {
+        paddingBottom: 40,
+    },
+    headerCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        marginBottom: 20,
+    },
+    sectionCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        marginBottom: 20,
+    },
     title: {
-        fontSize: 22,
+        fontSize: 24,
         fontWeight: 'bold',
-        color: '#333',
+        color: '#fff',
     },
     subtitle: {
-        color: '#666',
+        color: '#b8b8d1',
         marginTop: 4,
+        fontSize: 16,
     },
     sectionTitle: {
         fontSize: 18,
         fontWeight: 'bold',
-        marginBottom: 12,
-        color: '#4A90E2',
+        marginBottom: 15,
+        color: '#4CAF50',
     },
     pharmaBtn: {
-        marginVertical: 4,
+        marginVertical: 6,
+    },
+    selectedContainer: {
+        flexDirection: 'row',
+        marginTop: 15,
+        padding: 10,
+        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+        borderRadius: 8,
+        alignItems: 'center',
+    },
+    selectedLabel: {
+        color: '#b8b8d1',
+        fontSize: 14,
     },
     selectedPharma: {
-        marginTop: 8,
-        fontStyle: 'italic',
-        color: '#2E7D32',
+        color: '#4CAF50',
         fontWeight: 'bold',
+        fontSize: 14,
+    },
+    inputContainer: {
+        marginBottom: 15,
+    },
+    input: {
+        backgroundColor: 'rgba(0, 0, 0, 0.2)',
+        borderColor: 'rgba(255, 255, 255, 0.3)',
+        color: '#fff',
+        borderWidth: 1,
+    },
+    label: {
+        color: '#e0e0e0',
     },
     footer: {
-        marginTop: 20,
-        marginBottom: 40,
+        marginTop: 10,
+    },
+    submitBtn: {
+        shadowColor: '#4CAF50',
+        shadowOpacity: 0.4,
+        shadowRadius: 10,
     },
 });
 

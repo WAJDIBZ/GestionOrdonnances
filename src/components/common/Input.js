@@ -1,22 +1,23 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Animated } from 'react-native';
 
-const Input = ({ label, value, onChangeText, placeholder, secureTextEntry, multiline, keyboardType }) => {
+const Input = ({ label, value, onChangeText, placeholder, secureTextEntry, multiline, keyboardType, style, inputStyle, labelStyle, placeholderTextColor = "#999" }) => {
     const [isFocused, setIsFocused] = useState(false);
 
     return (
-        <View style={styles.container}>
-            <Text style={[styles.label, isFocused && styles.labelFocused]}>{label}</Text>
+        <View style={[styles.container, style]}>
+            {label && <Text style={[styles.label, isFocused && styles.labelFocused, labelStyle]}>{label}</Text>}
             <TextInput
                 style={[
                     styles.input,
                     multiline && styles.multiline,
-                    isFocused && styles.inputFocused
+                    isFocused && styles.inputFocused,
+                    inputStyle
                 ]}
                 value={value}
                 onChangeText={onChangeText}
                 placeholder={placeholder}
-                placeholderTextColor="#999"
+                placeholderTextColor={placeholderTextColor}
                 secureTextEntry={secureTextEntry}
                 multiline={multiline}
                 keyboardType={keyboardType}
@@ -49,6 +50,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         borderWidth: 1,
         borderColor: '#e0e0e0',
+        color: '#333',
         shadowColor: "#000",
         shadowOffset: {
             width: 0,

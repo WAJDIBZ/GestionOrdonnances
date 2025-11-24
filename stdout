@@ -1,0 +1,23 @@
+0000	2f 2f 20 4c 65 61 72 6e  20 6d 6f 72 65 3a 20 68   // Learn more: h
+0010	74 74 70 73 3a 2f 2f 64  6f 63 73 2e 65 78 70 6f   ttps://docs.expo
+0020	2e 64 65 76 2f 67 75 69  64 65 73 2f 63 75 73 74   .dev/guides/cust
+0030	6f 6d 69 7a 69 6e 67 2d  6d 65 74 72 6f 2f 0a 63   omizing-metro/.c
+0040	6f 6e 73 74 20 7b 20 67  65 74 44 65 66 61 75 6c   onst { getDefaul
+0050	74 43 6f 6e 66 69 67 20  7d 20 3d 20 72 65 71 75   tConfig } = requ
+0060	69 72 65 28 27 65 78 70  6f 2f 6d 65 74 72 6f 2d   ire('expo/metro-
+0070	63 6f 6e 66 69 67 27 29  3b 0a 63 6f 6e 73 74 20   config');.const 
+0080	7b 20 77 69 74 68 4e 61  74 69 76 65 57 69 6e 64   { withNativeWind
+0090	20 7d 20 3d 20 72 65 71  75 69 72 65 28 27 6e 61    } = require('na
+00a0	74 69 76 65 77 69 6e 64  2f 6d 65 74 72 6f 27 29   tivewind/metro')
+00b0	3b 0a 0a 2f 2a 2a 20 40  74 79 70 65 20 7b 69 6d   ;../** @type {im
+00c0	70 6f 72 74 28 27 65 78  70 6f 2f 6d 65 74 72 6f   port('expo/metro
+00d0	2d 63 6f 6e 66 69 67 27  29 2e 4d 65 74 72 6f 43   -config').MetroC
+00e0	6f 6e 66 69 67 7d 20 2a  2f 0a 6c 65 74 20 63 6f   onfig} */.let co
+00f0	6e 66 69 67 20 3d 20 67  65 74 44 65 66 61 75 6c   nfig = getDefaul
+0100	74 43 6f 6e 66 69 67 28  5f 5f 64 69 72 6e 61 6d   tConfig(__dirnam
+0110	65 29 3b 0a 0a 63 6f 6e  66 69 67 20 3d 20 77 69   e);..config = wi
+0120	74 68 4e 61 74 69 76 65  57 69 6e 64 28 63 6f 6e   thNativeWind(con
+0130	66 69 67 2c 20 7b 0a 20  20 69 6e 70 75 74 3a 20   fig, {.  input: 
+0140	27 2e 2f 67 6c 6f 62 61  6c 2e 63 73 73 27 2c 0a   './global.css',.
+0150	7d 29 3b 0a 0a 6d 6f 64  75 6c 65 2e 65 78 70 6f   });..module.expo
+0160	72 74 73 20 3d 20 63 6f  6e 66 69 67 3b 0a         rts = config;.

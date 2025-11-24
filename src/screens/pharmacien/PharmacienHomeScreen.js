@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { MotiView } from 'moti';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/common/Card';
@@ -18,45 +19,83 @@ const PharmacienHomeScreen = ({ navigation }) => {
         return unsubscribe;
     }, [navigation]);
 
-    const renderItem = ({ item }) => (
-        <TouchableOpacity onPress={() => navigation.navigate('PharmacienCommandeDetail', { commande: item })}>
-            <Card style={styles.card}>
-                <View style={styles.row}>
-                    <Text style={styles.date}>Cmd #{item.id.slice(-4)}</Text>
-                    <Badge status={item.status} />
-                </View>
-                <Text style={styles.dateText}>Du {new Date(item.dateCreation).toLocaleDateString()}</Text>
-                <Text style={styles.patient}>Patient : {item.patientId}</Text>
-            </Card>
-        </TouchableOpacity>
+    const renderItem = ({ item, index }) => (
+        <MotiView
+            from={{ opacity: 0, translateY: 20 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={{ delay: index * 100, type: 'spring' }}
+        >
+            <TouchableOpacity onPress={() => navigation.navigate('PharmacienCommandeDetail', { commande: item })}>
+                <Card style={styles.card}>
+                    <View style={styles.row}>
+                        <View style={styles.orderIdContainer}>
+                            <Text style={styles.orderIdLabel}>CMD</Text>
+                            <Text style={styles.orderId}>#{item.id.slice(-4)}</Text>
+                        </View>
+                        <Badge status={item.status} />
+                    </View>
+                    <View style={styles.divider} />
+                    <View style={styles.detailsRow}>
+                        <View>
+                            <Text style={styles.label}>Date</Text>
+                            <Text style={styles.value}>{new Date(item.dateCreation).toLocaleDateString()}</Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end' }}>
+                            <Text style={styles.label}>Patient</Text>
+                            <Text style={styles.value}>ID: {item.patientId}</Text>
+                        </View>
+                    </View>
+                </Card>
+            </TouchableOpacity>
+        </MotiView>
     );
 
     return (
         <ScreenWrapper>
-            <View style={styles.header}>
-                <Text style={styles.welcome}>Pharmacien : {user?.name}</Text>
-                <Button title="Déconnexion" onPress={logout} variant="danger" style={styles.logoutBtn} textStyle={{ fontSize: 12 }} />
-            </View>
+            <MotiView
+                from={{ opacity: 0, translateY: -20 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ type: 'spring' }}
+                style={styles.header}
+            >
+                <View>
+                    <Text style={styles.roleLabel}>Espace Pharmacien</Text>
+                    <Text style={styles.welcome}>{user?.name}</Text>
+                </View>
+                <Button
+                    title="Déconnexion"
+                    onPress={logout}
+                    variant="danger"
+                    style={styles.logoutBtn}
+                    textStyle={{ fontSize: 12 }}
+                />
+            </MotiView>
 
-            <View style={styles.actions}>
+            <MotiView
+                from={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 200, type: 'spring' }}
+                style={styles.actions}
+            >
                 <Button
                     title="Gérer le Stock"
                     onPress={() => navigation.navigate('MedicamentList')}
                     variant="secondary"
+                    style={styles.stockButton}
                 />
-            </View>
+            </MotiView>
 
             <Text style={styles.sectionTitle}>Commandes à traiter</Text>
 
             {loading ? (
-                <Text>Chargement...</Text>
+                <Text style={styles.loadingText}>Chargement...</Text>
             ) : (
                 <FlatList
                     data={commandes}
                     renderItem={renderItem}
                     keyExtractor={item => item.id}
                     contentContainerStyle={styles.list}
-                    ListEmptyComponent={<Text style={styles.empty}>Aucune commande.</Text>}
+                    ListEmptyComponent={<Text style={styles.empty}>Aucune commande en attente.</Text>}
                 />
             )}
         </ScreenWrapper>
@@ -68,55 +107,98 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 30,
+    },
+    roleLabel: {
+        fontSize: 14,
+        color: '#4CAF50',
+        fontWeight: 'bold',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
     welcome: {
-        fontSize: 18,
+        fontSize: 24,
         fontWeight: 'bold',
-        color: '#333',
+        color: '#fff',
     },
     logoutBtn: {
         paddingVertical: 8,
         paddingHorizontal: 12,
+        backgroundColor: 'rgba(255, 82, 82, 0.2)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 82, 82, 0.5)',
     },
     actions: {
-        marginBottom: 20,
+        marginBottom: 30,
+    },
+    stockButton: {
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'bold',
-        marginBottom: 10,
-        color: '#444',
+        marginBottom: 15,
+        color: '#fff',
+        letterSpacing: 0.5,
     },
     list: {
         paddingBottom: 20,
     },
     card: {
-        marginBottom: 10,
+        marginBottom: 15,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
     },
     row: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: 15,
     },
-    date: {
-        fontSize: 16,
+    orderIdContainer: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+    },
+    orderIdLabel: {
+        fontSize: 12,
+        color: '#b8b8d1',
+        marginRight: 4,
+    },
+    orderId: {
+        fontSize: 20,
         fontWeight: 'bold',
-        color: '#333',
+        color: '#fff',
     },
-    dateText: {
-        color: '#666',
+    divider: {
+        height: 1,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        marginBottom: 15,
+    },
+    detailsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    label: {
+        fontSize: 12,
+        color: '#b8b8d1',
         marginBottom: 4,
     },
-    patient: {
-        color: '#555',
-        fontStyle: 'italic',
+    value: {
+        fontSize: 14,
+        color: '#e0e0e0',
+        fontWeight: '500',
+    },
+    loadingText: {
+        color: '#fff',
+        textAlign: 'center',
+        marginTop: 20,
     },
     empty: {
         textAlign: 'center',
         marginTop: 40,
-        color: '#999',
+        color: '#b8b8d1',
+        fontSize: 16,
     },
 });
 
