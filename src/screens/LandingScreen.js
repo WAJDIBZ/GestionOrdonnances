@@ -9,154 +9,156 @@ const { width, height } = Dimensions.get('window');
 const LandingScreen = ({ navigation }) => {
 
     return (
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-            <LinearGradient
-                colors={['#0f0c29', '#302b63', '#24243e']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.background}
-            />
-
-            {/* Hero Section */}
-            <MotiView
-                from={{ opacity: 0, translateY: 50 }}
-                animate={{ opacity: 1, translateY: 0 }}
-                transition={{ type: 'timing', duration: 800 }}
-                style={styles.heroSection}
-            >
+    return (
+        <LinearGradient
+            colors={['#0f0c29', '#302b63', '#24243e']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.container}
+        >
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+                {/* Hero Section */}
                 <MotiView
-                    from={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', delay: 300, damping: 15 }}
-                    style={styles.imageContainer}
+                    from={{ opacity: 0, translateY: 50 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ type: 'timing', duration: 800 }}
+                    style={styles.heroSection}
                 >
-                    <Image
-                        source={require('../../assets/medical_hero.png')}
-                        style={styles.heroImage}
-                        resizeMode="contain"
-                    />
+                    <MotiView
+                        from={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ type: 'spring', delay: 300, damping: 15 }}
+                        style={styles.imageContainer}
+                    >
+                        <Image
+                            source={require('../../assets/medical_hero.png')}
+                            style={styles.heroImage}
+                            resizeMode="contain"
+                        />
+                    </MotiView>
+
+                    <MotiText
+                        from={{ opacity: 0, translateY: 20 }}
+                        animate={{ opacity: 1, translateY: 0 }}
+                        transition={{ type: 'timing', delay: 600, duration: 600 }}
+                        style={styles.title}
+                    >
+                        Votre Santé,{'\n'}Simplifiée
+                    </MotiText>
+
+                    <MotiText
+                        from={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ type: 'timing', delay: 900, duration: 600 }}
+                        style={styles.subtitle}
+                    >
+                        Gérez vos ordonnances médicales en toute simplicité avec notre plateforme moderne et sécurisée
+                    </MotiText>
+
+                    <MotiView
+                        from={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ type: 'spring', delay: 1200 }}
+                        style={styles.buttonContainer}
+                    >
+                        <Button
+                            title="Commencer Maintenant"
+                            onPress={() => navigation.navigate('Login')}
+                            style={styles.ctaButton}
+                            textStyle={styles.ctaText}
+                        />
+                    </MotiView>
                 </MotiView>
 
-                <MotiText
-                    from={{ opacity: 0, translateY: 20 }}
+                {/* Features Section */}
+                <MotiView
+                    from={{ opacity: 0, translateY: 30 }}
                     animate={{ opacity: 1, translateY: 0 }}
-                    transition={{ type: 'timing', delay: 600, duration: 600 }}
-                    style={styles.title}
+                    transition={{ type: 'timing', delay: 1500, duration: 600 }}
+                    style={styles.featuresSection}
                 >
-                    Votre Santé,{'\n'}Simplifiée
-                </MotiText>
+                    <Text style={styles.sectionTitle}>Pourquoi MediPlan ?</Text>
 
-                <MotiText
+                    <View style={styles.featuresGrid}>
+                        <FeatureCard
+                            icon="💊"
+                            title="Suivi de vos ordonnances"
+                            description="Accédez à toutes vos prescriptions en un seul endroit"
+                            delay={1600}
+                        />
+                        <FeatureCard
+                            icon="🏥"
+                            title="Commande en pharmacie"
+                            description="Commandez vos médicaments directement depuis l'app"
+                            delay={1800}
+                        />
+                        <FeatureCard
+                            icon="🔒"
+                            title="Sécurisé & Confidentiel"
+                            description="Vos données médicales sont protégées et chiffrées"
+                            delay={2000}
+                        />
+                        <FeatureCard
+                            icon="⚡"
+                            title="Rapide & Efficace"
+                            description="Gagnez du temps avec notre interface intuitive"
+                            delay={2200}
+                        />
+                    </View>
+                </MotiView>
+
+                {/* How It Works */}
+                <MotiView
                     from={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ type: 'timing', delay: 900, duration: 600 }}
-                    style={styles.subtitle}
+                    transition={{ type: 'timing', delay: 2400, duration: 600 }}
+                    style={styles.howItWorksSection}
                 >
-                    Gérez vos ordonnances médicales en toute simplicité avec notre plateforme moderne et sécurisée
-                </MotiText>
+                    <Text style={styles.sectionTitle}>Comment ça marche ?</Text>
 
+                    <View style={styles.stepsContainer}>
+                        <StepCard
+                            number="1"
+                            title="Consultez votre médecin"
+                            description="Recevez votre ordonnance médicale"
+                            image={require('../../assets/prescription.png')}
+                            delay={2600}
+                        />
+                        <StepCard
+                            number="2"
+                            title="Choisissez votre pharmacie"
+                            description="Sélectionnez la pharmacie la plus proche"
+                            image={require('../../assets/pharmacy.png')}
+                            delay={2800}
+                        />
+                        <StepCard
+                            number="3"
+                            title="Recevez vos médicaments"
+                            description="Récupérez votre commande en pharmacie"
+                            delay={3000}
+                            isLast={true}
+                        />
+                    </View>
+                </MotiView>
+
+                {/* Final CTA */}
                 <MotiView
-                    from={{ opacity: 0, scale: 0.9 }}
+                    from={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: 'spring', delay: 1200 }}
-                    style={styles.buttonContainer}
+                    transition={{ type: 'spring', delay: 3200 }}
+                    style={styles.finalCTA}
                 >
+                    <Text style={styles.finalCTATitle}>Prêt à commencer ?</Text>
+                    <Text style={styles.finalCTASubtitle}>Rejoignez des milliers d'utilisateurs satisfaits</Text>
                     <Button
-                        title="Commencer Maintenant"
+                        title="Créer mon compte"
                         onPress={() => navigation.navigate('Login')}
-                        style={styles.ctaButton}
-                        textStyle={styles.ctaText}
+                        style={styles.finalCTAButton}
                     />
                 </MotiView>
-            </MotiView>
-
-            {/* Features Section */}
-            <MotiView
-                from={{ opacity: 0, translateY: 30 }}
-                animate={{ opacity: 1, translateY: 0 }}
-                transition={{ type: 'timing', delay: 1500, duration: 600 }}
-                style={styles.featuresSection}
-            >
-                <Text style={styles.sectionTitle}>Pourquoi MediPlan ?</Text>
-
-                <View style={styles.featuresGrid}>
-                    <FeatureCard
-                        icon="💊"
-                        title="Suivi de vos ordonnances"
-                        description="Accédez à toutes vos prescriptions en un seul endroit"
-                        delay={1600}
-                    />
-                    <FeatureCard
-                        icon="🏥"
-                        title="Commande en pharmacie"
-                        description="Commandez vos médicaments directement depuis l'app"
-                        delay={1800}
-                    />
-                    <FeatureCard
-                        icon="🔒"
-                        title="Sécurisé & Confidentiel"
-                        description="Vos données médicales sont protégées et chiffrées"
-                        delay={2000}
-                    />
-                    <FeatureCard
-                        icon="⚡"
-                        title="Rapide & Efficace"
-                        description="Gagnez du temps avec notre interface intuitive"
-                        delay={2200}
-                    />
-                </View>
-            </MotiView>
-
-            {/* How It Works */}
-            <MotiView
-                from={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ type: 'timing', delay: 2400, duration: 600 }}
-                style={styles.howItWorksSection}
-            >
-                <Text style={styles.sectionTitle}>Comment ça marche ?</Text>
-
-                <View style={styles.stepsContainer}>
-                    <StepCard
-                        number="1"
-                        title="Consultez votre médecin"
-                        description="Recevez votre ordonnance médicale"
-                        image={require('../../assets/prescription.png')}
-                        delay={2600}
-                    />
-                    <StepCard
-                        number="2"
-                        title="Choisissez votre pharmacie"
-                        description="Sélectionnez la pharmacie la plus proche"
-                        image={require('../../assets/pharmacy.png')}
-                        delay={2800}
-                    />
-                    <StepCard
-                        number="3"
-                        title="Recevez vos médicaments"
-                        description="Récupérez votre commande en pharmacie"
-                        delay={3000}
-                        isLast={true}
-                    />
-                </View>
-            </MotiView>
-
-            {/* Final CTA */}
-            <MotiView
-                from={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: 'spring', delay: 3200 }}
-                style={styles.finalCTA}
-            >
-                <Text style={styles.finalCTATitle}>Prêt à commencer ?</Text>
-                <Text style={styles.finalCTASubtitle}>Rejoignez des milliers d'utilisateurs satisfaits</Text>
-                <Button
-                    title="Créer mon compte"
-                    onPress={() => navigation.navigate('Login')}
-                    style={styles.finalCTAButton}
-                />
-            </MotiView>
-        </ScrollView>
+            </ScrollView>
+        </LinearGradient>
+    );
     );
 };
 
@@ -203,19 +205,16 @@ const StepCard = ({ number, title, description, image, delay, isLast }) => (
 );
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
     scrollView: {
         flex: 1,
     },
     scrollContent: {
         flexGrow: 1,
     },
-    background: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        top: 0,
-        height: height * 2,
-    },
+    // background style removed as it is now container
     heroSection: {
         minHeight: height * 0.9,
         alignItems: 'center',
