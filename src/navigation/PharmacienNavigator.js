@@ -4,6 +4,7 @@ import PharmacienHomeScreen from '../screens/pharmacien/PharmacienHomeScreen';
 import PharmacienCommandeDetailScreen from '../screens/pharmacien/PharmacienCommandeDetailScreen';
 import MedicamentListScreen from '../screens/pharmacien/MedicamentListScreen';
 import MedicamentFormScreen from '../screens/pharmacien/MedicamentFormScreen';
+import ChatBotScreen from '../screens/ChatBotScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -35,6 +36,11 @@ const PharmacienNavigator = () => {
                 name="MedicamentForm"
                 component={MedicamentFormScreen}
                 options={{ title: 'Édition Médicament' }}
+            />
+            <Stack.Screen
+                name="ChatBot"
+                component={ChatBotScreen}
+                options={{ headerShown: false }}
             />
         </Stack.Navigator>
     );

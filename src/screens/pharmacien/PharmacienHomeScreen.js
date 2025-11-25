@@ -7,6 +7,7 @@ import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
+import FloatingChatButton from '../../components/chatbot/FloatingChatButton';
 
 const PharmacienHomeScreen = ({ navigation }) => {
     const { commandes, loadCommandes, loading } = useCommande();
@@ -98,6 +99,7 @@ const PharmacienHomeScreen = ({ navigation }) => {
                     ListEmptyComponent={<Text style={styles.empty}>Aucune commande en attente.</Text>}
                 />
             )}
+            <FloatingChatButton />
         </ScreenWrapper>
     );
 };

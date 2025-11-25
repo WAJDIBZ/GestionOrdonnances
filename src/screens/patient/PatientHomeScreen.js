@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
+import FloatingChatButton from '../../components/chatbot/FloatingChatButton';
 import { MotiView, MotiText } from 'moti';
 
 const PatientHomeScreen = ({ navigation }) => {
@@ -86,6 +87,7 @@ const PatientHomeScreen = ({ navigation }) => {
                     }
                 />
             )}
+            <FloatingChatButton />
         </ScreenWrapper>
     );
 };

@@ -5,6 +5,7 @@ import OrdonnanceDetailScreen from '../screens/patient/OrdonnanceDetailScreen';
 import CommandeCreateScreen from '../screens/patient/CommandeCreateScreen';
 import CommandeListScreen from '../screens/patient/CommandeListScreen';
 import CommandeDetailScreen from '../screens/patient/CommandeDetailScreen';
+import ChatBotScreen from '../screens/ChatBotScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -41,6 +42,11 @@ const PatientNavigator = () => {
                 name="CommandeDetail"
                 component={CommandeDetailScreen}
                 options={{ title: 'Suivi Commande' }}
+            />
+            <Stack.Screen
+                name="ChatBot"
+                component={ChatBotScreen}
+                options={{ headerShown: false }}
             />
         </Stack.Navigator>
     );
