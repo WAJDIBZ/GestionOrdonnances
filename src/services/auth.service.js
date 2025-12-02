@@ -2,7 +2,6 @@ import { getItem, saveItem, removeItem } from './storage.service';
 
 const USER_KEY = 'user_session';
 
-// Mock users for the project
 const MOCK_USERS = [
     {
         id: 'u_patient_1',
@@ -25,13 +24,11 @@ const MOCK_USERS = [
 ];
 
 export const login = async (email, password) => {
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 500));
 
     const user = MOCK_USERS.find(u => u.email === email && u.password === password);
 
     if (user) {
-        // Save session
         await saveItem(USER_KEY, user);
         return user;
     } else {

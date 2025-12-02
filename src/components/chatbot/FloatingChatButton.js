@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 
@@ -42,7 +42,6 @@ const FloatingChatButton = () => {
                         <Text style={styles.icon}>💬</Text>
                     </LinearGradient>
 
-                    {/* Effet de lueur pulsante */}
                     <MotiView
                         animate={{
                             opacity: [0.4, 0.8, 0.4],

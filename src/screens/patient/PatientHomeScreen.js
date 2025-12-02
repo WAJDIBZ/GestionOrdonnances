@@ -6,7 +6,7 @@ import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
 import FloatingChatButton from '../../components/chatbot/FloatingChatButton';
-import { MotiView, MotiText } from 'moti';
+import { MotiView, MotiText } from '../../components/common/MotiWrapper';
 
 const PatientHomeScreen = ({ navigation }) => {
     const { ordonnances, loadOrdonnances, loading } = useOrdonnance();

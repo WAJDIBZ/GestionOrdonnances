@@ -18,7 +18,6 @@ export const useMediBot = () => {
         setLoading(true);
         setError(null);
 
-        // Ajouter le message utilisateur
         const userMsg = {
             id: Date.now(),
             text: userMessage,
@@ -28,16 +27,10 @@ export const useMediBot = () => {
         setMessages(prev => [...prev, userMsg]);
 
         try {
-            // Simuler "le bot est en train d'écrire"
             setIsTyping(true);
-
-            // Appel API
             const response = await mediBotService.sendMessage(userMessage);
-
-            // Petit délai pour l'effet naturel
             await new Promise(resolve => setTimeout(resolve, 500));
 
-            // Ajouter la réponse du bot
             const botMsg = {
                 id: Date.now() + 1,
                 text: response.response_text,
@@ -52,7 +45,7 @@ export const useMediBot = () => {
         } catch (err) {
             setError(err.message);
 
-            // Message d'erreur du bot
+            const errorMsg = {
             const errorMsg = {
                 id: Date.now() + 1,
                 text: 'Désolé, je rencontre des difficultés. Réessayez plus tard.',

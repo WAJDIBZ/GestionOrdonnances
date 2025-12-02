@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const ChatBotCharacter = ({ state = 'idle' }) => {
-    // state peut être: 'idle', 'thinking', 'talking'
+    
 
     const getAnimationConfig = () => {
         switch (state) {
@@ -18,7 +18,7 @@ const ChatBotCharacter = ({ state = 'idle' }) => {
                     scale: [1, 1.05, 1],
                     translateY: [0, -5, 0],
                 };
-            default: // idle
+            default: 
                 return {
                     scale: [1, 1.02, 1],
                     translateY: [0, -3, 0],
@@ -51,9 +51,7 @@ const ChatBotCharacter = ({ state = 'idle' }) => {
                     end={{ x: 1, y: 1 }}
                     style={styles.characterGradient}
                 >
-                    {/* Tête du personnage */}
                     <View style={styles.head}>
-                        {/* Yeux */}
                         <View style={styles.eyes}>
                             <MotiView
                                 animate={{
@@ -79,7 +77,6 @@ const ChatBotCharacter = ({ state = 'idle' }) => {
                             />
                         </View>
 
-                        {/* Bouche */}
                         <MotiView
                             animate={{
                                 scaleX: state === 'talking' ? [1, 1.2, 1] : 1,
@@ -93,14 +90,12 @@ const ChatBotCharacter = ({ state = 'idle' }) => {
                         />
                     </View>
 
-                    {/* Stéthoscope icon */}
                     <View style={styles.stethoscope}>
                         <View style={styles.stethoscopeCircle} />
                         <View style={styles.stethoscopeLine} />
                     </View>
                 </LinearGradient>
 
-                {/* Effet de lueur */}
                 <MotiView
                     animate={{
                         opacity: [0.3, 0.6, 0.3],

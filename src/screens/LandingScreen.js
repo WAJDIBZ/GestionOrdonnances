@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, Dimensions, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MotiView, MotiText } from 'moti';
+import { MotiView, MotiText } from '../components/common/MotiWrapper';
 import Button from '../components/common/Button';
 
 const { width, height } = Dimensions.get('window');
@@ -16,7 +16,6 @@ const LandingScreen = ({ navigation }) => {
             style={styles.container}
         >
             <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-                {/* Hero Section */}
                 <MotiView
                     from={{ opacity: 0, translateY: 50 }}
                     animate={{ opacity: 1, translateY: 0 }}
@@ -69,7 +68,6 @@ const LandingScreen = ({ navigation }) => {
                     </MotiView>
                 </MotiView>
 
-                {/* Features Section */}
                 <MotiView
                     from={{ opacity: 0, translateY: 30 }}
                     animate={{ opacity: 1, translateY: 0 }}
@@ -106,7 +104,6 @@ const LandingScreen = ({ navigation }) => {
                     </View>
                 </MotiView>
 
-                {/* How It Works */}
                 <MotiView
                     from={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -140,7 +137,6 @@ const LandingScreen = ({ navigation }) => {
                     </View>
                 </MotiView>
 
-                {/* Final CTA */}
                 <MotiView
                     from={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -212,7 +208,6 @@ const styles = StyleSheet.create({
     scrollContent: {
         flexGrow: 1,
     },
-    // background style removed as it is now container
     heroSection: {
         minHeight: height * 0.9,
         alignItems: 'center',

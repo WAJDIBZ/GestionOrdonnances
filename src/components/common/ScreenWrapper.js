@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions, SafeAreaView, Platform } from 'react-native';
+import { View, StyleSheet, Dimensions, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 
@@ -9,7 +10,7 @@ const ScreenWrapper = ({ children, style }) => {
     return (
         <View style={styles.container}>
             <LinearGradient
-                colors={['#0f0c29', '#302b63', '#24243e']} // Premium Dark Theme
+                colors={['#0f0c29', '#302b63', '#24243e']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.background}
@@ -36,7 +37,6 @@ const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
         padding: 16,
-        // Add padding top for Android if needed, but SafeAreaView usually handles it
         paddingTop: Platform.OS === 'android' ? 40 : 0,
     },
 });

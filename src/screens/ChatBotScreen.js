@@ -7,14 +7,71 @@ import {
     Platform,
     StyleSheet,
     TouchableOpacity,
+    Animated,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MotiView } from 'moti';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMediBot } from '../hooks/useMediBot';
 import ChatBotCharacter from '../components/chatbot/ChatBotCharacter';
 import ChatMessage from '../components/chatbot/ChatMessage';
 import ChatInput from '../components/chatbot/ChatInput';
+
+const TypingIndicator = () => {
+    const dot1 = useRef(new Animated.Value(0)).current;
+    const dot2 = useRef(new Animated.Value(0)).current;
+    const dot3 = useRef(new Animated.Value(0)).current;
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+        Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+        }).start();
+
+        const createBounce = (animValue, delay) => {
+            return Animated.loop(
+                Animated.sequence([
+                    Animated.delay(delay),
+                    Animated.timing(animValue, {
+                        toValue: -5,
+                        duration: 300,
+                        useNativeDriver: true,
+                    }),
+                    Animated.timing(animValue, {
+                        toValue: 0,
+                        duration: 300,
+                        useNativeDriver: true,
+                    }),
+                ])
+            );
+        };
+
+        const anim1 = createBounce(dot1, 0);
+        const anim2 = createBounce(dot2, 200);
+        const anim3 = createBounce(dot3, 400);
+
+        anim1.start();
+        anim2.start();
+        anim3.start();
+
+        return () => {
+            anim1.stop();
+            anim2.stop();
+            anim3.stop();
+        };
+    }, []);
+
+    return (
+        <Animated.View style={[styles.typingIndicator, { opacity: fadeAnim }]}>
+            <View style={styles.typingBubble}>
+                <Animated.Text style={[styles.typingDot, { transform: [{ translateY: dot1 }] }]}>●</Animated.Text>
+                <Animated.Text style={[styles.typingDot, { transform: [{ translateY: dot2 }] }]}>●</Animated.Text>
+                <Animated.Text style={[styles.typingDot, { transform: [{ translateY: dot3 }] }]}>●</Animated.Text>
+            </View>
+        </Animated.View>
+    );
+};
 
 const ChatBotScreen = ({ navigation }) => {
     const [inputText, setInputText] = useState('');
@@ -22,7 +79,6 @@ const ChatBotScreen = ({ navigation }) => {
     const flatListRef = useRef(null);
     const insets = useSafeAreaInsets();
 
-    // Déterminer l'état du personnage
     const getCharacterState = () => {
         if (isTyping) return 'thinking';
         if (loading) return 'talking';
@@ -37,7 +93,6 @@ const ChatBotScreen = ({ navigation }) => {
 
         try {
             await sendMessage(message);
-            // Auto-scroll vers le bas
             setTimeout(() => {
                 flatListRef.current?.scrollToEnd({ animated: true });
             }, 100);
@@ -72,7 +127,6 @@ const ChatBotScreen = ({ navigation }) => {
             style={styles.container}
         >
             <View style={[styles.safeArea, { paddingTop: insets.top }]}>
-                {/* Header personnalisé */}
                 <View style={styles.topBar}>
                     <TouchableOpacity
                         onPress={() => navigation.goBack()}
@@ -94,7 +148,6 @@ const ChatBotScreen = ({ navigation }) => {
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                     keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
                 >
-                    {/* Liste des messages */}
                     <FlatList
                         ref={flatListRef}
                         data={messages}
@@ -108,58 +161,8 @@ const ChatBotScreen = ({ navigation }) => {
                         showsVerticalScrollIndicator={false}
                     />
 
-                    {/* Indicateur "bot is typing" */}
-                    {isTyping && (
-                        <MotiView
-                            from={{ opacity: 0, translateY: 10 }}
-                            animate={{ opacity: 1, translateY: 0 }}
-                            exit={{ opacity: 0 }}
-                            style={styles.typingIndicator}
-                        >
-                            <View style={styles.typingBubble}>
-                                <MotiView
-                                    animate={{
-                                        translateY: [0, -5, 0],
-                                    }}
-                                    transition={{
-                                        type: 'timing',
-                                        duration: 600,
-                                        loop: true,
-                                    }}
-                                >
-                                    <Text style={styles.typingDot}>●</Text>
-                                </MotiView>
-                                <MotiView
-                                    animate={{
-                                        translateY: [0, -5, 0],
-                                    }}
-                                    transition={{
-                                        type: 'timing',
-                                        duration: 600,
-                                        delay: 200,
-                                        loop: true,
-                                    }}
-                                >
-                                    <Text style={styles.typingDot}>●</Text>
-                                </MotiView>
-                                <MotiView
-                                    animate={{
-                                        translateY: [0, -5, 0],
-                                    }}
-                                    transition={{
-                                        type: 'timing',
-                                        duration: 600,
-                                        delay: 400,
-                                        loop: true,
-                                    }}
-                                >
-                                    <Text style={styles.typingDot}>●</Text>
-                                </MotiView>
-                            </View>
-                        </MotiView>
-                    )}
+                    {isTyping && <TypingIndicator />}
 
-                    {/* Input */}
                     <ChatInput
                         value={inputText}
                         onChangeText={setInputText}

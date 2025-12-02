@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet, Platform, Text } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const ChatInput = ({ value, onChangeText, onSend, disabled }) => {
@@ -12,7 +12,6 @@ const ChatInput = ({ value, onChangeText, onSend, disabled }) => {
 
     return (
         <View style={styles.container}>
-            {/* Glassmorphism background */}
             <View style={styles.inputWrapper}>
                 <LinearGradient
                     colors={['rgba(102, 126, 234, 0.2)', 'rgba(118, 75, 162, 0.2)']}

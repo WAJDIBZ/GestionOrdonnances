@@ -24,12 +24,6 @@ export const OrdonnanceProvider = ({ children }) => {
             if (user.role === 'patient') {
                 data = await getOrdonnancesByPatient(user.id);
             } else {
-                // Pharmacist or others might see all or handle differently
-                // For now, let's say pharmacists don't see ordonnances directly in this list
-                // or they see all. Let's assume they don't need this context populated the same way.
-                // But for simplicity, let's fetch all if needed, or empty.
-                // The spec says "Patient consults ordonnances". Pharmacist consults "Commandes".
-                // So maybe empty for pharmacist.
                 data = [];
             }
             setOrdonnances(data);

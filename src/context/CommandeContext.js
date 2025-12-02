@@ -42,9 +42,6 @@ export const CommandeProvider = ({ children }) => {
     const addCommande = async (commande) => {
         try {
             const newList = await addService(commande);
-            // If patient, we only want to see their own, but the service returns all.
-            // So we should probably reload or filter.
-            // For simplicity, let's reload to be safe and consistent with role.
             await loadCommandes();
         } catch (e) {
             console.error(e);
@@ -55,7 +52,6 @@ export const CommandeProvider = ({ children }) => {
     const updateCommandeStatus = async (id, status) => {
         try {
             const newList = await updateStatusService(id, status);
-            // Same here, reload to filter correctly by role
             await loadCommandes();
         } catch (e) {
             console.error(e);

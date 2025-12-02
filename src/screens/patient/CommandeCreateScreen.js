@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
 import Card from '../../components/common/Card';
@@ -35,7 +35,7 @@ const CommandeCreateScreen = ({ route, navigation }) => {
                 pharmacienId: selectedPharmacie.id,
                 adresseLivraison: adresse,
                 note,
-                medicaments: ordonnance.medicaments // Copy meds snapshot
+                medicaments: ordonnance.medicaments
             };
 
             await addCommande(newCommande);

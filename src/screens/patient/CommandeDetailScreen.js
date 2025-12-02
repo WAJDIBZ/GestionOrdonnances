@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../../components/common/MotiWrapper';
 import Card from '../../components/common/Card';
 import Badge from '../../components/common/Badge';
 import ScreenWrapper from '../../components/common/ScreenWrapper';

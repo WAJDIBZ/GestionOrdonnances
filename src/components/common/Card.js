@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         overflow: 'hidden',
         marginBottom: 16,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)', // Dark theme glass
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
         borderColor: 'rgba(255, 255, 255, 0.2)',
         borderWidth: 1,
         shadowColor: "#000",
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         padding: 20,
         marginBottom: 16,
-        backdropFilter: 'blur(10px)', // Web glassmorphism
+        backdropFilter: 'blur(10px)',
         borderWidth: 1,
         borderColor: 'rgba(255, 255, 255, 0.5)',
         shadowColor: "#000",

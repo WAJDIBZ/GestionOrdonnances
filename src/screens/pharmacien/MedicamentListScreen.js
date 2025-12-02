@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../../components/common/MotiWrapper';
 import { useMedicament } from '../../context/MedicamentContext';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';

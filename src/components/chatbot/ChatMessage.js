@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { MotiView } from 'moti';
+import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const ChatMessage = ({ message, index }) => {
@@ -21,25 +21,22 @@ const ChatMessage = ({ message, index }) => {
             );
         }
 
-        // Remplacer les \n littéraux par de vrais sauts de ligne
         const processedText = text.replace(/\\n/g, '\n');
 
-        // Diviser par lignes pour traiter les paragraphes
         const lines = processedText.split('\n');
 
         return lines.map((line, lineIndex) => {
             const trimmedLine = line.trim();
             if (!trimmedLine) return <View key={lineIndex} style={{ height: 8 }} />;
 
-            // Traitement spécial pour le niveau d'urgence (FR et EN)
             const lowerLine = trimmedLine.toLowerCase();
             if (lowerLine.includes("niveau d'urgence") || lowerLine.includes("urgency level")) {
                 const urgencyLevel = trimmedLine.split(':')[1]?.trim().replace(/\*\*/g, '') || '';
-                let urgencyColor = '#4CAF50'; // Vert (Faible/Low)
+                let urgencyColor = '#4CAF50';
 
                 const upperLevel = urgencyLevel.toUpperCase();
-                if (upperLevel.includes('MOYEN') || upperLevel.includes('MEDIUM')) urgencyColor = '#FF9800'; // Orange
-                if (upperLevel.includes('ÉLEVÉ') || upperLevel.includes('ELEVE') || upperLevel.includes('HAUT') || upperLevel.includes('HIGH')) urgencyColor = '#FF3B30'; // Rouge
+                if (upperLevel.includes('MOYEN') || upperLevel.includes('MEDIUM')) urgencyColor = '#FF9800';
+                if (upperLevel.includes('ÉLEVÉ') || upperLevel.includes('ELEVE') || upperLevel.includes('HAUT') || upperLevel.includes('HIGH')) urgencyColor = '#FF3B30';
 
                 return (
                     <MotiView
@@ -57,7 +54,6 @@ const ChatMessage = ({ message, index }) => {
                 );
             }
 
-            // Traitement pour le disclaimer (commence par ℹ️)
             if (trimmedLine.startsWith('ℹ️')) {
                 return (
                     <Text key={lineIndex} style={styles.disclaimerText}>
@@ -66,7 +62,6 @@ const ChatMessage = ({ message, index }) => {
                 );
             }
 
-            // Traitement du texte standard avec gras (**text**)
             const parts = line.split(/(\*\*.*?\*\*)/g);
             return (
                 <Text key={lineIndex} style={[styles.messageText, styles.botText, { marginBottom: 4 }]}>
@@ -111,7 +106,6 @@ const ChatMessage = ({ message, index }) => {
 
                 {renderFormattedText(message.text)}
 
-                {/* Badge d'urgence (Legacy support pour l'objet triage direct) */}
                 {message.triage?.urgence === 2 && !message.text.includes("Niveau d'urgence") && (
                     <MotiView
                         from={{ scale: 0 }}
@@ -130,7 +124,6 @@ const ChatMessage = ({ message, index }) => {
                     </MotiView>
                 )}
 
-                {/* Timestamp */}
                 <Text style={[
                     styles.timestamp,
                     isUser ? styles.userTimestamp : styles.botTimestamp

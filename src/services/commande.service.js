@@ -12,7 +12,6 @@ export const getCommandesByPatient = async (patientId) => {
 };
 
 export const getCommandesByPharmacien = async () => {
-    // In a real app we might filter by pharmacy ID, but here we return all for the pharmacist role
     return await getCommandes();
 };
 
