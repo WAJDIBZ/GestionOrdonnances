@@ -46,7 +46,7 @@ export const useMediBot = () => {
             setError(err.message);
 
             const errorMsg = {
-            const errorMsg = {
+
                 id: Date.now() + 1,
                 text: 'Désolé, je rencontre des difficultés. Réessayez plus tard.',
                 sender: 'bot',
