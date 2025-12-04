@@ -104,11 +104,11 @@ const LoginScreen = ({ navigation }) => {
                                 <View style={styles.hintRow}>
                                     <View style={styles.hintBadge}>
                                         <Text style={styles.hintLabel}>Patient</Text>
-                                        <Text style={styles.hintText}>patient@test.com / 123</Text>
+                                        <Text style={styles.hintText}>wajdi@gmail.com / 123</Text>
                                     </View>
                                     <View style={styles.hintBadge}>
                                         <Text style={styles.hintLabel}>Pharmacien</Text>
-                                        <Text style={styles.hintText}>pharma@test.com / 123</Text>
+                                        <Text style={styles.hintText}>nourchene@gmail.com / 123</Text>
                                     </View>
                                 </View>
                             </View>

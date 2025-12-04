@@ -5,7 +5,7 @@ const USER_KEY = 'user_session';
 const MOCK_USERS = [
     {
         id: 'u_patient_1',
-        email: 'patient@test.com',
+        email: 'wajdi@gmail.com',
         password: '123',
         role: 'patient',
         name: 'Jean Dupont',
@@ -15,7 +15,7 @@ const MOCK_USERS = [
     },
     {
         id: 'u_pharma_1',
-        email: 'pharma@test.com',
+        email: 'nourchene@gmail.com',
         password: '123',
         role: 'pharmacien',
         name: 'Pharmacie Centrale',
