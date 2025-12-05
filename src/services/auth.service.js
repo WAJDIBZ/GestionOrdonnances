@@ -8,7 +8,7 @@ const MOCK_USERS = [
         email: 'wajdi@gmail.com',
         password: '123',
         role: 'patient',
-        name: 'Jean Dupont',
+        name: 'Wajdi bz',
         age: 45,
         adresse: '10 rue des Lilas',
         telephone: '22141455'

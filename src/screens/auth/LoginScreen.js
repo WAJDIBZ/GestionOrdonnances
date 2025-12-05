@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Dimensions, Alert, KeyboardAvoidingView, Platfo
 import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView, MotiText } from '../../components/common/MotiWrapper';
 import { useAuth } from '../../context/AuthContext';
+import { validateEmail, validatePassword } from '../../services/validation.service';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -15,12 +16,20 @@ const LoginScreen = ({ navigation }) => {
     const { login, loading } = useAuth();
 
     const handleLogin = async () => {
-        if (!email || !password) {
-            Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+        const emailCheck = validateEmail(email);
+        if (!emailCheck.valide) {
+            Alert.alert('Erreur', emailCheck.message);
             return;
         }
+
+        const passwordCheck = validatePassword(password);
+        if (!passwordCheck.valide) {
+            Alert.alert('Erreur', passwordCheck.message);
+            return;
+        }
+
         try {
-            await login(email, password);
+            await login(email.trim().toLowerCase(), password);
         } catch (e) {
             Alert.alert('Erreur', e.message);
         }

@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-nativ
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
+import { validateMedicamentsDisponibilite } from '../../services/medicament.service';
+import { validateOrdonnanceExpiration, validateRequired } from '../../services/validation.service';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -23,12 +25,45 @@ const CommandeCreateScreen = ({ route, navigation }) => {
     const [note, setNote] = useState('');
 
     const handleCreate = async () => {
-        if (!adresse) {
-            Alert.alert('Erreur', 'L\'adresse de livraison est obligatoire');
+        const adresseCheck = validateRequired(adresse, 'L\'adresse de livraison');
+        if (!adresseCheck.valide) {
+            Alert.alert('Erreur', adresseCheck.message);
+            return;
+        }
+
+        const expirationCheck = validateOrdonnanceExpiration(ordonnance);
+        if (!expirationCheck.valide) {
+            Alert.alert('Ordonnance expirée', expirationCheck.message);
             return;
         }
 
         try {
+            const validation = await validateMedicamentsDisponibilite(ordonnance.medicaments);
+            
+            if (!validation.valide) {
+                let message = '';
+                
+                if (validation.indisponibles.length > 0) {
+                    message += `Médicaments non disponibles:\n${validation.indisponibles.join(', ')}\n\n`;
+                }
+                
+                if (validation.stockInsuffisant.length > 0) {
+                    message += 'Stock insuffisant:\n';
+                    validation.stockInsuffisant.forEach(med => {
+                        message += `- ${med.nom}: ${med.stockActuel} en stock (demandé: ${med.demande})\n`;
+                    });
+                }
+                
+                message += '\nVeuillez contacter votre médecin ou choisir une autre pharmacie.';
+                
+                if (Platform.OS === 'web') {
+                    window.alert('Commande impossible\n\n' + message);
+                } else {
+                    Alert.alert('Commande impossible', message);
+                }
+                return;
+            }
+
             const newCommande = {
                 ordonnanceId: ordonnance.id,
                 patientId: user.id,

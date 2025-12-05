@@ -39,3 +39,25 @@ export const deleteMedicament = async (id) => {
     await saveItem(MEDICAMENT_KEY, newList);
     return newList;
 };
+
+export const validateMedicamentsDisponibilite = async (medicaments) => {
+    const stockMedicaments = await getMedicaments();
+    const indisponibles = [];
+    const stockInsuffisant = [];
+
+    for (const med of medicaments) {
+        const stockMed = stockMedicaments.find(m => m.id === med.id || m.nom === med.nom);
+        
+        if (!stockMed) {
+            indisponibles.push(med.nom);
+        } else if (stockMed.qteStock < (med.quantite || 1)) {
+            stockInsuffisant.push({ nom: med.nom, stockActuel: stockMed.qteStock, demande: med.quantite || 1 });
+        }
+    }
+
+    return {
+        valide: indisponibles.length === 0 && stockInsuffisant.length === 0,
+        indisponibles,
+        stockInsuffisant
+    };
+};

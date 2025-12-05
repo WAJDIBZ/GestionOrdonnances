@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useMedicament } from '../../context/MedicamentContext';
+import { validateMedicamentForm } from '../../services/validation.service';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -9,7 +10,7 @@ import ScreenWrapper from '../../components/common/ScreenWrapper';
 
 const MedicamentFormScreen = ({ route, navigation }) => {
     const { medicament } = route.params || {};
-    const { addMedicament, updateMedicament } = useMedicament();
+    const { addMedicament, updateMedicament, medicaments } = useMedicament();
 
     const [nom, setNom] = useState('');
     const [dosage, setDosage] = useState('');
@@ -26,15 +27,30 @@ const MedicamentFormScreen = ({ route, navigation }) => {
     }, [medicament]);
 
     const handleSubmit = async () => {
-        if (!nom || !dosage || !forme || !qteStock) {
-            Alert.alert('Erreur', 'Tous les champs sont obligatoires');
+        const validation = validateMedicamentForm({
+            nom,
+            dosage,
+            forme,
+            qteStock
+        });
+
+        if (!validation.valide) {
+            Alert.alert('Erreur de validation', validation.errors.join('\n'));
+            return;
+        }
+
+        const existingMed = medicaments.find(
+            m => m.nom.toLowerCase() === nom.toLowerCase() && m.id !== medicament?.id
+        );
+        if (existingMed) {
+            Alert.alert('Erreur', 'Un médicament avec ce nom existe déjà');
             return;
         }
 
         const data = {
-            nom,
-            dosage,
-            forme,
+            nom: nom.trim(),
+            dosage: dosage.trim(),
+            forme: forme.trim(),
             qteStock: parseInt(qteStock, 10)
         };
 

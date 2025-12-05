@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
+import { validateMedicamentsDisponibilite } from '../../services/medicament.service';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
@@ -11,13 +12,36 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
     const { commande } = route.params;
     const { updateCommandeStatus } = useCommande();
     const [status, setStatus] = useState(commande.status);
+    const [loading, setLoading] = useState(false);
 
     const handleStatusChange = async (newStatus) => {
+        setLoading(true);
+        
+        if (newStatus === 'en_preparation') {
+            const validation = await validateMedicamentsDisponibilite(commande.medicaments);
+            if (!validation.valide) {
+                let message = '';
+                if (validation.indisponibles.length > 0) {
+                    message += `Médicaments non disponibles:\n${validation.indisponibles.join(', ')}\n\n`;
+                }
+                if (validation.stockInsuffisant.length > 0) {
+                    message += 'Stock insuffisant:\n';
+                    validation.stockInsuffisant.forEach(med => {
+                        message += `- ${med.nom}: ${med.stockActuel} en stock (demandé: ${med.demande})\n`;
+                    });
+                }
+                Alert.alert('Impossible de préparer', message);
+                setLoading(false);
+                return;
+            }
+        }
         try {
             await updateCommandeStatus(commande.id, newStatus);
             setStatus(newStatus);
+            setLoading(false);
             Alert.alert('Succès', `Statut mis à jour : ${newStatus}`);
         } catch (e) {
+            setLoading(false);
             Alert.alert('Erreur', 'Impossible de mettre à jour le statut');
         }
     };
@@ -97,6 +121,7 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
                         title="Passer en Préparation"
                         onPress={() => handleStatusChange('en_preparation')}
                         style={styles.actionButton}
+                        loading={loading}
                     />
                 )}
                 {status === 'en_preparation' && (
@@ -104,6 +129,7 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
                         title="Marquer comme Prête"
                         onPress={() => handleStatusChange('prete')}
                         style={styles.actionButton}
+                        loading={loading}
                     />
                 )}
                 {status === 'prete' && (
