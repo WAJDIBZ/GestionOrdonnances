@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { validateMedicamentsDisponibilite } from '../../services/medicament.service';
+import { getPatientName } from '../../services/auth.service';
 import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -15,6 +16,7 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
     const { updateCommandeStatus } = useCommande();
     const [status, setStatus] = useState(commande.status);
     const [loading, setLoading] = useState(false);
+    const patientName = getPatientName(commande.patientId);
 
     const handleStatusChange = async (newStatus) => {
         setLoading(true);
@@ -23,11 +25,14 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
             const validation = await validateMedicamentsDisponibilite(commande.medicaments);
             if (!validation.valide) {
                 let message = '';
+                if (validation.stockEpuise && validation.stockEpuise.length > 0) {
+                    message += `⛔ Stock épuisé (0 en stock):\n${validation.stockEpuise.join(', ')}\n\n`;
+                }
                 if (validation.indisponibles.length > 0) {
-                    message += `Médicaments non disponibles:\n${validation.indisponibles.join(', ')}\n\n`;
+                    message += `❌ Médicaments non disponibles:\n${validation.indisponibles.join(', ')}\n\n`;
                 }
                 if (validation.stockInsuffisant.length > 0) {
-                    message += 'Stock insuffisant:\n';
+                    message += '⚠️ Stock insuffisant:\n';
                     validation.stockInsuffisant.forEach(med => {
                         message += `- ${med.nom}: ${med.stockActuel} en stock (demandé: ${med.demande})\n`;
                     });
@@ -38,7 +43,7 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
             }
         }
         try {
-            await updateCommandeStatus(commande.id, newStatus);
+            await updateCommandeStatus(commande.id, newStatus, commande.medicaments);
             setStatus(newStatus);
             setLoading(false);
             Alert.alert('Succès', `Statut mis à jour : ${newStatus}`);
@@ -133,7 +138,7 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
                                 <Text style={styles.infoIcon}>👤</Text>
                                 <View>
                                     <Text style={styles.infoLabel}>Patient</Text>
-                                    <Text style={styles.infoValue}>#{commande.patientId.slice(-4)}</Text>
+                                    <Text style={styles.infoValue}>{patientName}</Text>
                                 </View>
                             </View>
                         </View>

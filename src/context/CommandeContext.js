@@ -3,7 +3,8 @@ import {
     getCommandes,
     getCommandesByPatient,
     addCommande as addService,
-    updateCommandeStatus as updateStatusService
+    updateCommandeStatus as updateStatusService,
+    isOrdonnanceAlreadyOrdered as checkOrdonnanceOrdered
 } from '../services/commande.service';
 import { useAuth } from './AuthContext';
 
@@ -49,14 +50,19 @@ export const CommandeProvider = ({ children }) => {
         }
     };
 
-    const updateCommandeStatus = async (id, status) => {
+    const updateCommandeStatus = async (id, status, medicaments = null) => {
         try {
-            const newList = await updateStatusService(id, status);
+            const newList = await updateStatusService(id, status, medicaments);
             await loadCommandes();
         } catch (e) {
             console.error(e);
             throw e;
         }
+    };
+
+    const isOrdonnanceOrdered = async (ordonnanceId) => {
+        if (!user) return false;
+        return await checkOrdonnanceOrdered(ordonnanceId, user.id);
     };
 
     return (
@@ -65,7 +71,8 @@ export const CommandeProvider = ({ children }) => {
             loading,
             loadCommandes,
             addCommande,
-            updateCommandeStatus
+            updateCommandeStatus,
+            isOrdonnanceOrdered
         }}>
             {children}
         </CommandeContext.Provider>

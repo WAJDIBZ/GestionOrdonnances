@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
+import { getPatientName } from '../../services/auth.service';
 import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
@@ -61,7 +62,7 @@ const PharmacienHomeScreen = ({ navigation }) => {
                             <Text style={styles.detailIcon}>👤</Text>
                             <View style={{ alignItems: 'flex-end' }}>
                                 <Text style={styles.label}>Patient</Text>
-                                <Text style={styles.value}>ID: {item.patientId.slice(-4)}</Text>
+                                <Text style={styles.value}>{getPatientName(item.patientId)}</Text>
                             </View>
                         </View>
                     </View>

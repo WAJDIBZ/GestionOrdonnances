@@ -18,6 +18,16 @@ export const getMedicaments = async () => {
     return data;
 };
 
+export const getMedicamentById = async (id) => {
+    const meds = await getMedicaments();
+    return meds.find(m => m.id === id) || null;
+};
+
+export const getMedicamentByName = async (nom) => {
+    const meds = await getMedicaments();
+    return meds.find(m => m.nom.toLowerCase() === nom.toLowerCase()) || null;
+};
+
 export const addMedicament = async (medicament) => {
     const meds = await getMedicaments();
     const newMed = { ...medicament, id: Date.now().toString() };
@@ -40,24 +50,48 @@ export const deleteMedicament = async (id) => {
     return newList;
 };
 
+export const decreaseStock = async (medicaments) => {
+    const stockMedicaments = await getMedicaments();
+    
+    const updatedStock = stockMedicaments.map(stockMed => {
+        const orderedMed = medicaments.find(m => m.id === stockMed.id || m.nom === stockMed.nom);
+        if (orderedMed) {
+            const quantiteToDecrease = orderedMed.quantite || (orderedMed.quantiteParJour * orderedMed.duree) || 1;
+            return {
+                ...stockMed,
+                qteStock: Math.max(0, stockMed.qteStock - quantiteToDecrease)
+            };
+        }
+        return stockMed;
+    });
+    
+    await saveItem(MEDICAMENT_KEY, updatedStock);
+    return updatedStock;
+};
+
 export const validateMedicamentsDisponibilite = async (medicaments) => {
     const stockMedicaments = await getMedicaments();
     const indisponibles = [];
     const stockInsuffisant = [];
+    const stockEpuise = [];
 
     for (const med of medicaments) {
         const stockMed = stockMedicaments.find(m => m.id === med.id || m.nom === med.nom);
+        const quantiteNeeded = med.quantite || (med.quantiteParJour * med.duree) || 1;
         
         if (!stockMed) {
             indisponibles.push(med.nom);
-        } else if (stockMed.qteStock < (med.quantite || 1)) {
-            stockInsuffisant.push({ nom: med.nom, stockActuel: stockMed.qteStock, demande: med.quantite || 1 });
+        } else if (stockMed.qteStock === 0) {
+            stockEpuise.push(med.nom);
+        } else if (stockMed.qteStock < quantiteNeeded) {
+            stockInsuffisant.push({ nom: med.nom, stockActuel: stockMed.qteStock, demande: quantiteNeeded });
         }
     }
 
     return {
-        valide: indisponibles.length === 0 && stockInsuffisant.length === 0,
+        valide: indisponibles.length === 0 && stockInsuffisant.length === 0 && stockEpuise.length === 0,
         indisponibles,
-        stockInsuffisant
+        stockInsuffisant,
+        stockEpuise
     };
 };

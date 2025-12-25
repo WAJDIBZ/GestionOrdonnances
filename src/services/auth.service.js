@@ -8,10 +8,30 @@ const MOCK_USERS = [
         email: 'wajdi@gmail.com',
         password: '123',
         role: 'patient',
-        name: 'Wajdi bz',
+        name: 'Wajdi Benzarti',
         age: 45,
         adresse: '10 rue des Lilas',
         telephone: '22141455'
+    },
+    {
+        id: 'u_patient_2',
+        email: 'ahmed@gmail.com',
+        password: '123',
+        role: 'patient',
+        name: 'Ahmed Trabelsi',
+        age: 32,
+        adresse: '25 Avenue Habib Bourguiba',
+        telephone: '98765432'
+    },
+    {
+        id: 'u_patient_3',
+        email: 'fatma@gmail.com',
+        password: '123',
+        role: 'patient',
+        name: 'Fatma Ben Ali',
+        age: 28,
+        adresse: '15 rue de la Liberté',
+        telephone: '55123456'
     },
     {
         id: 'u_pharma_1',
@@ -21,8 +41,6 @@ const MOCK_USERS = [
         name: 'Pharmacie Centrale',
         adresse: '5 Avenue de la République'
     },
-    
-   
 ];
 
 export const login = async (email, password) => {
@@ -44,4 +62,13 @@ export const logout = async () => {
 
 export const getCurrentUser = async () => {
     return await getItem(USER_KEY);
+};
+
+export const getUserById = (userId) => {
+    return MOCK_USERS.find(u => u.id === userId) || null;
+};
+
+export const getPatientName = (patientId) => {
+    const user = MOCK_USERS.find(u => u.id === patientId && u.role === 'patient');
+    return user ? user.name : 'Patient inconnu';
 };
