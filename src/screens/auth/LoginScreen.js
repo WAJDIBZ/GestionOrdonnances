@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView, MotiText } from '../../components/common/MotiWrapper';
 import { useAuth } from '../../context/AuthContext';
 import { validateEmail, validatePassword } from '../../services/validation.service';
+import { COLORS, SHADOWS, GRADIENTS, BORDER_RADIUS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -54,7 +55,9 @@ const LoginScreen = ({ navigation }) => {
                         transition={{ type: 'spring', damping: 15 }}
                         style={styles.header}
                     >
-                        <Text style={styles.logo}>⚕️</Text>
+                        <View style={styles.logoContainer}>
+                            <Text style={styles.logo}>⚕️</Text>
+                        </View>
                         <MotiText
                             from={{ opacity: 0, scale: 0.5 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -71,28 +74,24 @@ const LoginScreen = ({ navigation }) => {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ type: 'timing', delay: 300, duration: 500 }}
                     >
-                        <Card style={styles.card}>
+                        <Card style={styles.card} variant="gradient">
                             <Input
                                 label="Email"
                                 value={email}
                                 onChangeText={setEmail}
                                 placeholder="exemple@email.com"
+                                icon="📧"
                                 keyboardType="email-address"
                                 style={styles.inputContainer}
-                                inputStyle={styles.input}
-                                labelStyle={styles.label}
-                                placeholderTextColor="rgba(255,255,255,0.5)"
                             />
                             <Input
                                 label="Mot de passe"
                                 value={password}
                                 onChangeText={setPassword}
-                                placeholder="••••••"
+                                placeholder="Entrez votre mot de passe"
                                 secureTextEntry
+                                icon="🔒"
                                 style={styles.inputContainer}
-                                inputStyle={styles.input}
-                                labelStyle={styles.label}
-                                placeholderTextColor="rgba(255,255,255,0.5)"
                             />
 
                             <MotiView
@@ -105,6 +104,8 @@ const LoginScreen = ({ navigation }) => {
                                     onPress={handleLogin}
                                     loading={loading}
                                     style={styles.button}
+                                    icon="→"
+                                    iconPosition="right"
                                 />
                             </MotiView>
 
@@ -156,98 +157,112 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     content: {
-        padding: 20,
+        padding: 24,
         width: '100%',
-        maxWidth: 400,
+        maxWidth: 420,
         alignSelf: 'center',
     },
     header: {
         alignItems: 'center',
-        marginBottom: 30,
+        marginBottom: 40,
+    },
+    logoContainer: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 20,
+        borderWidth: 2,
+        borderColor: 'rgba(102, 126, 234, 0.4)',
+        ...SHADOWS.glow(COLORS.primary.main),
     },
     logo: {
-        fontSize: 60,
-        marginBottom: 10,
+        fontSize: 50,
     },
     title: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginBottom: 5,
-        textShadowColor: 'rgba(0, 0, 0, 0.3)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 10,
+        fontSize: 36,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        marginBottom: 8,
+        letterSpacing: -0.5,
     },
     subtitle: {
         fontSize: 16,
-        color: '#b8b8d1',
+        color: COLORS.text.secondary,
+        letterSpacing: 0.3,
     },
     card: {
-        padding: 25,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        padding: 28,
+        backgroundColor: COLORS.background.glass,
+        borderColor: COLORS.background.glassBorder,
         borderWidth: 1,
     },
     inputContainer: {
-        marginBottom: 20,
-    },
-    input: {
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        color: '#fff',
-        borderWidth: 1,
-    },
-    label: {
-        color: '#e0e0e0',
+        marginBottom: 8,
     },
     button: {
-        marginTop: 10,
-        backgroundColor: '#4CAF50',
+        marginTop: 16,
     },
     hints: {
-        marginTop: 30,
+        marginTop: 32,
         alignItems: 'center',
         borderTopWidth: 1,
-        borderTopColor: 'rgba(255,255,255,0.1)',
-        paddingTop: 20,
+        borderTopColor: 'rgba(255,255,255,0.08)',
+        paddingTop: 24,
     },
     hintTitle: {
-        color: '#b8b8d1',
-        fontSize: 12,
-        marginBottom: 10,
+        color: COLORS.text.muted,
+        fontSize: 11,
+        marginBottom: 16,
         textTransform: 'uppercase',
-        letterSpacing: 1,
+        letterSpacing: 2,
+        fontWeight: '600',
     },
     hintRow: {
         width: '100%',
+        gap: 10,
     },
     hintBadge: {
         backgroundColor: 'rgba(255,255,255,0.05)',
-        padding: 10,
-        borderRadius: 8,
-        marginBottom: 8,
+        padding: 14,
+        borderRadius: BORDER_RADIUS.md,
+        marginBottom: 10,
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     hintLabel: {
-        color: '#4CAF50',
-        fontWeight: 'bold',
+        color: COLORS.primary.main,
+        fontWeight: '700',
         fontSize: 12,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
     },
     hintText: {
-        color: '#fff',
+        color: COLORS.text.primary,
         fontSize: 12,
-        fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+        fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+        backgroundColor: 'rgba(0,0,0,0.2)',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 4,
     },
     footer: {
-        marginTop: 20,
+        marginTop: 28,
         alignItems: 'center',
     },
     backLink: {
-        color: 'rgba(255,255,255,0.6)',
+        color: COLORS.text.secondary,
         fontSize: 14,
-        textDecorationLine: 'underline',
+        fontWeight: '500',
+    },
+    backLinkText: {
+        color: COLORS.primary.main,
+        fontWeight: '600',
     }
 });
 

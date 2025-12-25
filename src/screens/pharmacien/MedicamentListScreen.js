@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useMedicament } from '../../context/MedicamentContext';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
@@ -31,40 +33,63 @@ const MedicamentListScreen = ({ navigation }) => {
         );
     };
 
-    const renderItem = ({ item, index }) => (
-        <MotiView
-            from={{ opacity: 0, translateY: 20 }}
-            animate={{ opacity: 1, translateY: 0 }}
-            transition={{ delay: index * 50, type: 'spring' }}
-        >
-            <Card style={styles.card}>
-                <View style={styles.row}>
-                    <View style={styles.infoContainer}>
-                        <Text style={styles.name}>{item.nom}</Text>
-                        <Text style={styles.details}>{item.dosage} • {item.forme}</Text>
-                        <View style={styles.stockBadge}>
-                            <Text style={styles.stockLabel}>Stock : </Text>
-                            <Text style={styles.stockValue}>{item.qteStock}</Text>
+    const getStockStatus = (stock) => {
+        if (stock <= 5) return { color: COLORS.status.error.text, bg: COLORS.status.error.bg, label: 'Critique' };
+        if (stock <= 20) return { color: COLORS.status.warning.text, bg: COLORS.status.warning.bg, label: 'Faible' };
+        return { color: COLORS.status.success.text, bg: COLORS.status.success.bg, label: 'OK' };
+    };
+
+    const renderItem = ({ item, index }) => {
+        const stockStatus = getStockStatus(item.qteStock);
+        
+        return (
+            <MotiView
+                from={{ opacity: 0, translateY: 20 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                transition={{ delay: index * 50, type: 'spring' }}
+            >
+                <Card style={styles.card} variant="elevated">
+                    <View style={styles.cardContent}>
+                        <View style={styles.medIconWrapper}>
+                            <Text style={styles.medIcon}>💊</Text>
+                        </View>
+                        <View style={styles.infoContainer}>
+                            <Text style={styles.name}>{item.nom}</Text>
+                            <Text style={styles.details}>{item.dosage} • {item.forme}</Text>
+                            <View style={styles.stockRow}>
+                                <View style={[styles.stockBadge, { backgroundColor: stockStatus.bg }]}>
+                                    <Text style={[styles.stockValue, { color: stockStatus.color }]}>{item.qteStock}</Text>
+                                    <Text style={[styles.stockLabel, { color: stockStatus.color }]}>en stock</Text>
+                                </View>
+                                <View style={[styles.statusIndicator, { backgroundColor: stockStatus.bg }]}>
+                                    <Text style={[styles.statusText, { color: stockStatus.color }]}>{stockStatus.label}</Text>
+                                </View>
+                            </View>
+                        </View>
+                        <View style={styles.actions}>
+                            <TouchableOpacity
+                                onPress={() => navigation.navigate('MedicamentForm', { medicament: item })}
+                                style={styles.editBtn}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.editIcon}>✏️</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                onPress={() => handleDelete(item.id)}
+                                style={styles.deleteBtn}
+                                activeOpacity={0.8}
+                            >
+                                <Text style={styles.deleteIcon}>🗑️</Text>
+                            </TouchableOpacity>
                         </View>
                     </View>
-                    <View style={styles.actions}>
-                        <TouchableOpacity
-                            onPress={() => navigation.navigate('MedicamentForm', { medicament: item })}
-                            style={styles.iconBtn}
-                        >
-                            <Text style={styles.editIcon}>✏️</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={() => handleDelete(item.id)}
-                            style={styles.iconBtn}
-                        >
-                            <Text style={styles.deleteIcon}>🗑️</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Card>
-        </MotiView>
-    );
+                </Card>
+            </MotiView>
+        );
+    };
+
+    const totalStock = medicaments.reduce((sum, m) => sum + m.qteStock, 0);
+    const lowStockCount = medicaments.filter(m => m.qteStock <= 20).length;
 
     return (
         <ScreenWrapper>
@@ -74,24 +99,68 @@ const MedicamentListScreen = ({ navigation }) => {
                 transition={{ type: 'spring' }}
                 style={styles.header}
             >
-                <Text style={styles.title}>Stock Médicaments</Text>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                    <Text style={styles.backIcon}>←</Text>
+                </TouchableOpacity>
+                <View style={styles.headerContent}>
+                    <Text style={styles.titleLabel}>GESTION</Text>
+                    <Text style={styles.title}>Stock Médicaments</Text>
+                </View>
                 <Button
                     title="+ Ajouter"
                     onPress={() => navigation.navigate('MedicamentForm')}
-                    style={styles.addBtn}
-                    textStyle={{ fontSize: 14 }}
+                    variant="success"
+                    size="small"
                 />
             </MotiView>
 
+            <MotiView
+                from={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 150, type: 'spring' }}
+                style={styles.statsContainer}
+            >
+                <LinearGradient
+                    colors={['rgba(76, 217, 100, 0.15)', 'rgba(52, 199, 89, 0.1)']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.statsCard}
+                >
+                    <View style={styles.statItem}>
+                        <Text style={styles.statNumber}>{medicaments.length}</Text>
+                        <Text style={styles.statLabel}>Références</Text>
+                    </View>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statItem}>
+                        <Text style={styles.statNumber}>{totalStock}</Text>
+                        <Text style={styles.statLabel}>Total stock</Text>
+                    </View>
+                    <View style={styles.statDivider} />
+                    <View style={styles.statItem}>
+                        <Text style={[styles.statNumber, lowStockCount > 0 && { color: COLORS.status.warning.text }]}>{lowStockCount}</Text>
+                        <Text style={styles.statLabel}>Stock faible</Text>
+                    </View>
+                </LinearGradient>
+            </MotiView>
+
             {loading ? (
-                <Text style={styles.loadingText}>Chargement...</Text>
+                <View style={styles.loadingContainer}>
+                    <Text style={styles.loadingText}>Chargement...</Text>
+                </View>
             ) : (
                 <FlatList
                     data={medicaments}
                     renderItem={renderItem}
                     keyExtractor={item => item.id}
                     contentContainerStyle={styles.list}
-                    ListEmptyComponent={<Text style={styles.empty}>Aucun médicament en stock.</Text>}
+                    showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyIcon}>📦</Text>
+                            <Text style={styles.emptyTitle}>Aucun médicament</Text>
+                            <Text style={styles.emptySubtitle}>Ajoutez votre premier médicament</Text>
+                        </View>
+                    }
                 />
             )}
         </ScreenWrapper>
@@ -101,72 +170,156 @@ const MedicamentListScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
     header: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 20,
     },
-    title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#fff',
+    backButton: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: COLORS.background.glass,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 14,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
     },
-    addBtn: {
-        paddingVertical: 8,
-        paddingHorizontal: 16,
-        backgroundColor: '#4CAF50',
+    backIcon: {
+        fontSize: 24,
+        color: COLORS.text.primary,
+    },
+    headerContent: {
+        flex: 1,
+    },
+    titleLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: COLORS.secondary.main,
+        letterSpacing: 1.5,
+        marginBottom: 2,
+    },
+    title: {
+        fontSize: 22,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        letterSpacing: -0.5,
+    },
+    statsContainer: {
+        marginBottom: 24,
+    },
+    statsCard: {
+        flexDirection: 'row',
+        borderRadius: BORDER_RADIUS.xl,
+        padding: 18,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+    },
+    statItem: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    statNumber: {
+        fontSize: 24,
+        fontWeight: '800',
+        color: COLORS.status.success.text,
+        marginBottom: 2,
+    },
+    statLabel: {
+        fontSize: 11,
+        color: COLORS.text.secondary,
+        fontWeight: '500',
+    },
+    statDivider: {
+        width: 1,
+        backgroundColor: COLORS.background.glassBorder,
+        marginHorizontal: 12,
     },
     list: {
         paddingBottom: 20,
     },
     card: {
-        marginBottom: 12,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        marginBottom: 14,
     },
-    row: {
+    cardContent: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
+    },
+    medIconWrapper: {
+        width: 52,
+        height: 52,
+        borderRadius: 14,
+        backgroundColor: COLORS.status.success.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 14,
+    },
+    medIcon: {
+        fontSize: 26,
     },
     infoContainer: {
         flex: 1,
     },
     name: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginBottom: 4,
+        fontSize: 17,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        marginBottom: 2,
     },
     details: {
-        color: '#b8b8d1',
-        fontSize: 14,
+        color: COLORS.text.secondary,
+        fontSize: 13,
         marginBottom: 8,
     },
-    stockBadge: {
-        flexDirection: 'row',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        alignSelf: 'flex-start',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
-    },
-    stockLabel: {
-        color: '#b8b8d1',
-        fontSize: 12,
-    },
-    stockValue: {
-        color: '#fff',
-        fontWeight: 'bold',
-        fontSize: 12,
-    },
-    actions: {
+    stockRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    iconBtn: {
-        padding: 8,
-        marginLeft: 8,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-        borderRadius: 20,
+    stockBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: BORDER_RADIUS.md,
+        marginRight: 8,
+    },
+    stockValue: {
+        fontWeight: '700',
+        fontSize: 14,
+        marginRight: 4,
+    },
+    stockLabel: {
+        fontSize: 12,
+    },
+    statusIndicator: {
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: BORDER_RADIUS.sm,
+    },
+    statusText: {
+        fontSize: 10,
+        fontWeight: '700',
+        textTransform: 'uppercase',
+    },
+    actions: {
+        flexDirection: 'column',
+        alignItems: 'center',
+    },
+    editBtn: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: COLORS.primary.soft,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 8,
+    },
+    deleteBtn: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: COLORS.status.error.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     editIcon: {
         fontSize: 18,
@@ -174,16 +327,33 @@ const styles = StyleSheet.create({
     deleteIcon: {
         fontSize: 18,
     },
-    loadingText: {
-        color: '#fff',
-        textAlign: 'center',
-        marginTop: 20,
+    loadingContainer: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingTop: 60,
     },
-    empty: {
-        textAlign: 'center',
-        marginTop: 40,
-        color: '#b8b8d1',
+    loadingText: {
+        color: COLORS.text.secondary,
         fontSize: 16,
+    },
+    emptyContainer: {
+        alignItems: 'center',
+        paddingTop: 60,
+    },
+    emptyIcon: {
+        fontSize: 60,
+        marginBottom: 16,
+    },
+    emptyTitle: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        marginBottom: 8,
+    },
+    emptySubtitle: {
+        fontSize: 15,
+        color: COLORS.text.secondary,
     },
 });
 

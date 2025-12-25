@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMediBot } from '../hooks/useMediBot';
+import { COLORS, SHADOWS, GRADIENTS, BORDER_RADIUS } from '../theme/colors';
 import ChatBotCharacter from '../components/chatbot/ChatBotCharacter';
 import ChatMessage from '../components/chatbot/ChatMessage';
 import ChatInput from '../components/chatbot/ChatInput';
@@ -111,37 +112,65 @@ const ChatBotScreen = ({ navigation }) => {
 
     const renderHeader = () => (
         <View style={styles.header}>
-            <ChatBotCharacter state={getCharacterState()} />
+            <View style={styles.headerGlow}>
+                <ChatBotCharacter state={getCharacterState()} />
+            </View>
             <Text style={styles.headerTitle}>MediBot Assistant</Text>
             <Text style={styles.headerSubtitle}>
                 Parlez-moi de vos symptômes
             </Text>
+            <View style={styles.headerBadges}>
+                <View style={styles.headerBadge}>
+                    <Text style={styles.badgeIcon}>🤖</Text>
+                    <Text style={styles.badgeText}>IA Médicale</Text>
+                </View>
+                <View style={styles.headerBadge}>
+                    <Text style={styles.badgeIcon}>🔒</Text>
+                    <Text style={styles.badgeText}>Confidentiel</Text>
+                </View>
+            </View>
         </View>
     );
 
     return (
         <LinearGradient
-            colors={['#0f0c29', '#302b63', '#24243e']}
+            colors={GRADIENTS.background}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.container}
         >
             <View style={[styles.safeArea, { paddingTop: insets.top }]}>
-                <View style={styles.topBar}>
+                <LinearGradient
+                    colors={['rgba(0, 0, 0, 0.4)', 'rgba(0, 0, 0, 0.2)']}
+                    style={styles.topBar}
+                >
                     <TouchableOpacity
                         onPress={() => navigation.goBack()}
                         style={styles.backButton}
                     >
-                        <Text style={styles.backButtonText}>←</Text>
+                        <LinearGradient
+                            colors={GRADIENTS.primary}
+                            style={styles.backButtonGradient}
+                        >
+                            <Text style={styles.backButtonText}>←</Text>
+                        </LinearGradient>
                     </TouchableOpacity>
-                    <Text style={styles.topBarTitle}>Assistant Médical</Text>
+                    <View style={styles.topBarCenter}>
+                        <Text style={styles.topBarTitle}>Assistant Médical</Text>
+                        <View style={styles.onlineBadge}>
+                            <View style={styles.onlineDot} />
+                            <Text style={styles.onlineText}>En ligne</Text>
+                        </View>
+                    </View>
                     <TouchableOpacity
                         onPress={handleClearChat}
                         style={styles.clearButton}
                     >
-                        <Text style={styles.clearButtonText}>🗑️</Text>
+                        <View style={styles.clearButtonInner}>
+                            <Text style={styles.clearButtonText}>🗑️</Text>
+                        </View>
                     </TouchableOpacity>
-                </View>
+                </LinearGradient>
 
                 <KeyboardAvoidingView
                     style={styles.chatContainer}
@@ -187,29 +216,65 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 16,
-        paddingVertical: 12,
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
+        paddingVertical: 14,
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+        borderBottomColor: COLORS.background.glassBorder,
     },
     backButton: {
-        width: 40,
-        height: 40,
+        borderRadius: BORDER_RADIUS.md,
+        overflow: 'hidden',
+    },
+    backButtonGradient: {
+        width: 42,
+        height: 42,
         justifyContent: 'center',
         alignItems: 'center',
+        borderRadius: BORDER_RADIUS.md,
     },
     backButtonText: {
-        fontSize: 28,
+        fontSize: 24,
         color: '#FFFFFF',
+        fontWeight: '600',
+    },
+    topBarCenter: {
+        alignItems: 'center',
     },
     topBarTitle: {
         fontSize: 18,
-        fontWeight: 'bold',
-        color: '#FFFFFF',
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        letterSpacing: -0.3,
+    },
+    onlineBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 4,
+    },
+    onlineDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: COLORS.secondary.main,
+        marginRight: 6,
+    },
+    onlineText: {
+        fontSize: 12,
+        color: COLORS.secondary.main,
+        fontWeight: '500',
     },
     clearButton: {
-        width: 40,
-        height: 40,
+        width: 42,
+        height: 42,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    clearButtonInner: {
+        width: 42,
+        height: 42,
+        backgroundColor: COLORS.background.glass,
+        borderRadius: BORDER_RADIUS.md,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -225,19 +290,49 @@ const styles = StyleSheet.create({
     },
     header: {
         alignItems: 'center',
-        paddingVertical: 20,
+        paddingVertical: 24,
         marginBottom: 20,
     },
+    headerGlow: {
+        padding: 8,
+        borderRadius: 100,
+        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+    },
     headerTitle: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#FFFFFF',
-        marginTop: 12,
+        fontSize: 26,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        marginTop: 16,
+        letterSpacing: -0.5,
     },
     headerSubtitle: {
+        fontSize: 15,
+        color: COLORS.text.secondary,
+        marginTop: 6,
+    },
+    headerBadges: {
+        flexDirection: 'row',
+        marginTop: 16,
+        gap: 12,
+    },
+    headerBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: COLORS.background.glass,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: BORDER_RADIUS.full,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+    },
+    badgeIcon: {
         fontSize: 14,
-        color: 'rgba(255, 255, 255, 0.7)',
-        marginTop: 4,
+        marginRight: 6,
+    },
+    badgeText: {
+        fontSize: 12,
+        color: COLORS.text.secondary,
+        fontWeight: '600',
     },
     typingIndicator: {
         marginLeft: 16,
@@ -245,19 +340,19 @@ const styles = StyleSheet.create({
     },
     typingBubble: {
         flexDirection: 'row',
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        backgroundColor: COLORS.background.glass,
         borderRadius: 20,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
+        paddingHorizontal: 18,
+        paddingVertical: 14,
         alignSelf: 'flex-start',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderColor: COLORS.background.glassBorder,
+        ...SHADOWS.small,
     },
     typingDot: {
-        color: '#FFFFFF',
-        fontSize: 12,
-        marginHorizontal: 2,
-        opacity: 0.7,
+        color: COLORS.primary.main,
+        fontSize: 14,
+        marginHorizontal: 3,
     },
 });
 

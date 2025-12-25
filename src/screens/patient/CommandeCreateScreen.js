@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, Platform, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { useAuth } from '../../context/AuthContext';
 import { validateMedicamentsDisponibilite } from '../../services/medicament.service';
 import { validateOrdonnanceExpiration, validateRequired } from '../../services/validation.service';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
 
 const PHARMACIES = [
-    { id: 'u_pharma_1', name: 'Pharmacie Centrale', adresse: '5 Avenue de la République' },
-    { id: 'u_pharma_2', name: 'Pharmacie du Port', adresse: '12 Quai des Brumes' },
+    { id: 'u_pharma_1', name: 'Pharmacie Centrale', adresse: '5 Avenue de la République', icon: '🏥' },
+    { id: 'u_pharma_2', name: 'Pharmacie du Port', adresse: '12 Quai des Brumes', icon: '⚓' },
 ];
 
 const CommandeCreateScreen = ({ route, navigation }) => {
@@ -87,15 +89,36 @@ const CommandeCreateScreen = ({ route, navigation }) => {
 
     return (
         <ScreenWrapper>
-            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 <MotiView
                     from={{ opacity: 0, translateY: -20 }}
                     animate={{ opacity: 1, translateY: 0 }}
                     transition={{ type: 'spring' }}
                 >
-                    <Card style={styles.headerCard}>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                        <Text style={styles.backIcon}>←</Text>
+                        <Text style={styles.backText}>Retour</Text>
+                    </TouchableOpacity>
+
+                    <Card style={styles.headerCard} variant="gradient">
+                        <View style={styles.headerTop}>
+                            <View style={styles.headerIconWrapper}>
+                                <Text style={styles.headerIcon}>🛒</Text>
+                            </View>
+                            <LinearGradient
+                                colors={GRADIENTS.primary}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={styles.newBadge}
+                            >
+                                <Text style={styles.newBadgeText}>NOUVEAU</Text>
+                            </LinearGradient>
+                        </View>
                         <Text style={styles.title}>Nouvelle Commande</Text>
-                        <Text style={styles.subtitle}>Ordonnance du {new Date(ordonnance.date).toLocaleDateString()}</Text>
+                        <Text style={styles.subtitle}>Ordonnance du {new Date(ordonnance.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}</Text>
+                        <View style={styles.medCountBadge}>
+                            <Text style={styles.medCountText}>💊 {ordonnance.medicaments.length} médicaments</Text>
+                        </View>
                     </Card>
                 </MotiView>
 
@@ -104,22 +127,51 @@ const CommandeCreateScreen = ({ route, navigation }) => {
                     animate={{ opacity: 1, translateX: 0 }}
                     transition={{ delay: 200, type: 'spring' }}
                 >
-                    <Card style={styles.sectionCard}>
-                        <Text style={styles.sectionTitle}>1. Choisir une pharmacie</Text>
-                        {PHARMACIES.map((pharma) => (
-                            <Button
-                                key={pharma.id}
-                                title={pharma.name}
-                                variant={selectedPharmacie.id === pharma.id ? 'primary' : 'secondary'}
-                                onPress={() => setSelectedPharmacie(pharma)}
-                                style={styles.pharmaBtn}
-                            />
-                        ))}
-                        <View style={styles.selectedContainer}>
-                            <Text style={styles.selectedLabel}>Sélectionné : </Text>
-                            <Text style={styles.selectedPharma}>{selectedPharmacie.name}</Text>
+                    <View style={styles.sectionHeader}>
+                        <View style={styles.stepBadge}>
+                            <Text style={styles.stepNumber}>1</Text>
                         </View>
-                    </Card>
+                        <Text style={styles.sectionTitle}>Choisir une pharmacie</Text>
+                    </View>
+                    <View style={styles.pharmaciesGrid}>
+                        {PHARMACIES.map((pharma) => (
+                            <TouchableOpacity
+                                key={pharma.id}
+                                onPress={() => setSelectedPharmacie(pharma)}
+                                activeOpacity={0.8}
+                                style={styles.pharmacyCardWrapper}
+                            >
+                                <Card 
+                                    style={[
+                                        styles.pharmacyCard,
+                                        selectedPharmacie.id === pharma.id && styles.selectedPharmacyCard
+                                    ]}
+                                    variant={selectedPharmacie.id === pharma.id ? 'elevated' : 'default'}
+                                >
+                                    <View style={styles.pharmacyContent}>
+                                        <View style={[
+                                            styles.pharmacyIconWrapper,
+                                            selectedPharmacie.id === pharma.id && styles.selectedPharmacyIcon
+                                        ]}>
+                                            <Text style={styles.pharmacyIcon}>{pharma.icon}</Text>
+                                        </View>
+                                        <View style={styles.pharmacyInfo}>
+                                            <Text style={[
+                                                styles.pharmacyName,
+                                                selectedPharmacie.id === pharma.id && styles.selectedPharmacyName
+                                            ]}>{pharma.name}</Text>
+                                            <Text style={styles.pharmacyAddress}>{pharma.adresse}</Text>
+                                        </View>
+                                        {selectedPharmacie.id === pharma.id && (
+                                            <View style={styles.checkMark}>
+                                                <Text style={styles.checkMarkText}>✓</Text>
+                                            </View>
+                                        )}
+                                    </View>
+                                </Card>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
                 </MotiView>
 
                 <MotiView
@@ -127,18 +179,20 @@ const CommandeCreateScreen = ({ route, navigation }) => {
                     animate={{ opacity: 1, translateX: 0 }}
                     transition={{ delay: 400, type: 'spring' }}
                 >
-                    <Card style={styles.sectionCard}>
-                        <Text style={styles.sectionTitle}>2. Livraison</Text>
+                    <View style={styles.sectionHeader}>
+                        <View style={styles.stepBadge}>
+                            <Text style={styles.stepNumber}>2</Text>
+                        </View>
+                        <Text style={styles.sectionTitle}>Livraison</Text>
+                    </View>
+                    <Card style={styles.inputCard} variant="elevated">
                         <Input
                             label="Adresse de livraison"
                             value={adresse}
                             onChangeText={setAdresse}
-                            placeholder="Votre adresse..."
+                            placeholder="Entrez votre adresse..."
                             multiline
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
+                            icon="📍"
                         />
                         <Input
                             label="Note pour le pharmacien (optionnel)"
@@ -146,10 +200,7 @@ const CommandeCreateScreen = ({ route, navigation }) => {
                             onChangeText={setNote}
                             placeholder="Code porte, instructions..."
                             multiline
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
+                            icon="📝"
                         />
                     </Card>
                 </MotiView>
@@ -163,7 +214,10 @@ const CommandeCreateScreen = ({ route, navigation }) => {
                     <Button
                         title="Valider la commande"
                         onPress={handleCreate}
-                        style={styles.submitBtn}
+                        variant="success"
+                        size="large"
+                        icon="✓"
+                        glow
                     />
                 </MotiView>
             </ScrollView>
@@ -178,70 +232,172 @@ const styles = StyleSheet.create({
     scrollContent: {
         paddingBottom: 40,
     },
-    headerCard: {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
         marginBottom: 20,
     },
-    sectionCard: {
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-        marginBottom: 20,
+    backIcon: {
+        fontSize: 24,
+        color: COLORS.primary.main,
+        marginRight: 8,
+    },
+    backText: {
+        fontSize: 16,
+        color: COLORS.primary.main,
+        fontWeight: '600',
+    },
+    headerCard: {
+        marginBottom: 28,
+    },
+    headerTop: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    headerIconWrapper: {
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        backgroundColor: COLORS.status.success.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerIcon: {
+        fontSize: 28,
+    },
+    newBadge: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: BORDER_RADIUS.full,
+    },
+    newBadgeText: {
+        color: '#fff',
+        fontSize: 11,
+        fontWeight: '700',
+        letterSpacing: 1,
     },
     title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 28,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        marginBottom: 4,
+        letterSpacing: -0.5,
     },
     subtitle: {
-        color: '#b8b8d1',
-        marginTop: 4,
+        color: COLORS.text.secondary,
+        fontSize: 15,
+        marginBottom: 16,
+    },
+    medCountBadge: {
+        backgroundColor: COLORS.background.glass,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: BORDER_RADIUS.md,
+        alignSelf: 'flex-start',
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+    },
+    medCountText: {
+        color: COLORS.text.primary,
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    stepBadge: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: COLORS.primary.main,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 12,
+    },
+    stepNumber: {
+        color: '#fff',
         fontSize: 16,
+        fontWeight: '700',
     },
     sectionTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginBottom: 15,
-        color: '#4CAF50',
+        fontSize: 20,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        letterSpacing: -0.3,
     },
-    pharmaBtn: {
-        marginVertical: 6,
+    pharmaciesGrid: {
+        marginBottom: 28,
     },
-    selectedContainer: {
+    pharmacyCardWrapper: {
+        marginBottom: 12,
+    },
+    pharmacyCard: {
+        borderWidth: 2,
+        borderColor: 'transparent',
+    },
+    selectedPharmacyCard: {
+        borderColor: COLORS.status.success.text,
+    },
+    pharmacyContent: {
         flexDirection: 'row',
-        marginTop: 15,
-        padding: 10,
-        backgroundColor: 'rgba(76, 175, 80, 0.1)',
-        borderRadius: 8,
         alignItems: 'center',
     },
-    selectedLabel: {
-        color: '#b8b8d1',
-        fontSize: 14,
-    },
-    selectedPharma: {
-        color: '#4CAF50',
-        fontWeight: 'bold',
-        fontSize: 14,
-    },
-    inputContainer: {
-        marginBottom: 15,
-    },
-    input: {
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        color: '#fff',
+    pharmacyIconWrapper: {
+        width: 48,
+        height: 48,
+        borderRadius: 14,
+        backgroundColor: COLORS.background.glass,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 14,
         borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
     },
-    label: {
-        color: '#e0e0e0',
+    selectedPharmacyIcon: {
+        backgroundColor: COLORS.status.success.bg,
+        borderColor: COLORS.status.success.border,
+    },
+    pharmacyIcon: {
+        fontSize: 22,
+    },
+    pharmacyInfo: {
+        flex: 1,
+    },
+    pharmacyName: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        marginBottom: 2,
+    },
+    selectedPharmacyName: {
+        color: COLORS.status.success.text,
+    },
+    pharmacyAddress: {
+        fontSize: 13,
+        color: COLORS.text.secondary,
+    },
+    checkMark: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: COLORS.status.success.text,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    checkMarkText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '700',
+    },
+    inputCard: {
+        marginBottom: 28,
     },
     footer: {
         marginTop: 10,
-    },
-    submitBtn: {
-        shadowColor: '#4CAF50',
-        shadowOpacity: 0.4,
-        shadowRadius: 10,
     },
 });
 

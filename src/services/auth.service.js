@@ -20,7 +20,9 @@ const MOCK_USERS = [
         role: 'pharmacien',
         name: 'Pharmacie Centrale',
         adresse: '5 Avenue de la République'
-    }
+    },
+    
+   
 ];
 
 export const login = async (email, password) => {

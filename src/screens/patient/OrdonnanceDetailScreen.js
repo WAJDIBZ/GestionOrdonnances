@@ -1,6 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import ScreenWrapper from '../../components/common/ScreenWrapper';
@@ -10,41 +12,92 @@ const OrdonnanceDetailScreen = ({ route, navigation }) => {
 
     return (
         <ScreenWrapper>
-            <MotiView
-                from={{ opacity: 0, translateY: -20 }}
-                animate={{ opacity: 1, translateY: 0 }}
-                transition={{ type: 'spring' }}
-            >
-                <Card style={styles.headerCard}>
-                    <Text style={styles.title}>Ordonnance du {new Date(ordonnance.date).toLocaleDateString()}</Text>
-                    <Text style={styles.doctor}>Dr. {ordonnance.medecin}</Text>
-                </Card>
-            </MotiView>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                <Text style={styles.backIcon}>←</Text>
+                <Text style={styles.backText}>Retour</Text>
+            </TouchableOpacity>
 
-            <Text style={styles.sectionTitle}>Médicaments prescrits</Text>
-            <ScrollView style={styles.list} contentContainerStyle={{ paddingBottom: 20 }}>
-                {ordonnance.medicaments.map((med, index) => (
+            <ScrollView 
+                style={styles.scrollView} 
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                <MotiView
+                    from={{ opacity: 0, translateY: -20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ type: 'spring' }}
+                >
+                    <Card style={styles.headerCard} variant="gradient">
+                        <View style={styles.headerTop}>
+                            <View style={styles.headerIconWrapper}>
+                                <Text style={styles.headerIcon}>📋</Text>
+                            </View>
+                            <LinearGradient
+                                colors={GRADIENTS.success}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={styles.activeBadge}
+                            >
+                                <Text style={styles.activeBadgeText}>ACTIVE</Text>
+                            </LinearGradient>
+                        </View>
+                        <Text style={styles.title}>Ordonnance</Text>
+                        <Text style={styles.date}>{new Date(ordonnance.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Text>
+                        <View style={styles.doctorRow}>
+                            <Text style={styles.doctorIcon}>👨‍⚕️</Text>
+                            <Text style={styles.doctor}>Dr. {ordonnance.medecin}</Text>
+                        </View>
+                    </Card>
+                </MotiView>
+
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Médicaments prescrits</Text>
+                    <View style={styles.countBadge}>
+                        <Text style={styles.countText}>{ordonnance.medicaments?.length || 0}</Text>
+                    </View>
+                </View>
+
+                {(ordonnance.medicaments || []).map((med, index) => (
                     <MotiView
                         key={index}
                         from={{ opacity: 0, translateX: -20 }}
                         animate={{ opacity: 1, translateX: 0 }}
-                        transition={{ delay: index * 100 + 300, type: 'spring' }}
+                        transition={{ delay: index * 100 + 200, type: 'spring' }}
                     >
-                        <Card style={styles.medCard}>
+                        <Card style={styles.medCard} variant="elevated">
                             <View style={styles.medHeader}>
-                                <Text style={styles.medName}>{med.nom}</Text>
-                                <View style={styles.dosageBadge}>
-                                    <Text style={styles.dosageText}>{med.dosage}</Text>
+                                <View style={styles.medIconWrapper}>
+                                    <Text style={styles.medIcon}>💊</Text>
                                 </View>
+                                <View style={styles.medInfo}>
+                                    <Text style={styles.medName}>{med.nom}</Text>
+                                    <Text style={styles.medForme}>{med.forme}</Text>
+                                </View>
+                                <LinearGradient
+                                    colors={GRADIENTS.primary}
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 0 }}
+                                    style={styles.dosageBadge}
+                                >
+                                    <Text style={styles.dosageText}>{med.dosage}</Text>
+                                </LinearGradient>
                             </View>
-                            <Text style={styles.medDetails}>
-                                Forme : {med.forme}
-                            </Text>
+                            <View style={styles.cardDivider} />
                             <View style={styles.instructionContainer}>
-                                <Text style={styles.instructionIcon}>🕒</Text>
-                                <Text style={styles.medInstruction}>
-                                    {med.quantiteParJour} fois/jour pendant {med.duree} jours
-                                </Text>
+                                <View style={styles.instructionItem}>
+                                    <Text style={styles.instructionIcon}>🕒</Text>
+                                    <View>
+                                        <Text style={styles.instructionLabel}>Fréquence</Text>
+                                        <Text style={styles.instructionValue}>{med.quantiteParJour}x / jour</Text>
+                                    </View>
+                                </View>
+                                <View style={styles.instructionItem}>
+                                    <Text style={styles.instructionIcon}>📅</Text>
+                                    <View>
+                                        <Text style={styles.instructionLabel}>Durée</Text>
+                                        <Text style={styles.instructionValue}>{med.duree} jours</Text>
+                                    </View>
+                                </View>
                             </View>
                         </Card>
                     </MotiView>
@@ -54,13 +107,16 @@ const OrdonnanceDetailScreen = ({ route, navigation }) => {
             <MotiView
                 from={{ opacity: 0, translateY: 20 }}
                 animate={{ opacity: 1, translateY: 0 }}
-                transition={{ delay: 600, type: 'spring' }}
+                transition={{ delay: 400, type: 'spring' }}
                 style={styles.footer}
             >
                 <Button
                     title="Commander cette ordonnance"
                     onPress={() => navigation.navigate('CommandeCreate', { ordonnance })}
-                    style={styles.orderButton}
+                    variant="success"
+                    size="large"
+                    icon="🛒"
+                    glow
                 />
             </MotiView>
         </ScreenWrapper>
@@ -68,89 +124,196 @@ const OrdonnanceDetailScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-    headerCard: {
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
         marginBottom: 20,
-        borderLeftWidth: 4,
-        borderLeftColor: '#4A90E2',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
     },
-    title: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        color: '#fff',
-        marginBottom: 4,
+    backIcon: {
+        fontSize: 24,
+        color: COLORS.primary.main,
+        marginRight: 8,
     },
-    doctor: {
-        fontSize: 18,
-        color: '#b8b8d1',
+    backText: {
+        fontSize: 16,
+        color: COLORS.primary.main,
+        fontWeight: '600',
     },
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginBottom: 15,
-        color: '#fff',
-        marginTop: 10,
+    headerCard: {
+        marginBottom: 24,
     },
-    list: {
-        flex: 1,
-    },
-    medCard: {
-        marginBottom: 12,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    },
-    medHeader: {
+    headerTop: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: 16,
+    },
+    headerIconWrapper: {
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        backgroundColor: COLORS.primary.soft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerIcon: {
+        fontSize: 28,
+    },
+    activeBadge: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: BORDER_RADIUS.full,
+    },
+    activeBadgeText: {
+        color: '#fff',
+        fontSize: 11,
+        fontWeight: '700',
+        letterSpacing: 1,
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        marginBottom: 4,
+        letterSpacing: -0.5,
+    },
+    date: {
+        fontSize: 15,
+        color: COLORS.text.secondary,
+        marginBottom: 16,
+        textTransform: 'capitalize',
+    },
+    doctorRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: COLORS.background.glass,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: BORDER_RADIUS.lg,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+    },
+    doctorIcon: {
+        fontSize: 20,
+        marginRight: 10,
+    },
+    doctor: {
+        fontSize: 16,
+        color: COLORS.text.primary,
+        fontWeight: '600',
+    },
+    scrollView: {
+        flex: 1,
+    },
+    scrollContent: {
+        paddingBottom: 100,
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 16,
+        marginTop: 8,
+    },
+    sectionTitle: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        letterSpacing: -0.3,
+    },
+    countBadge: {
+        backgroundColor: COLORS.secondary.main,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginLeft: 10,
+    },
+    countText: {
+        color: '#fff',
+        fontSize: 14,
+        fontWeight: '700',
+    },
+    medCard: {
+        marginBottom: 14,
+    },
+    medHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 14,
+    },
+    medIconWrapper: {
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        backgroundColor: COLORS.status.success.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 12,
+    },
+    medIcon: {
+        fontSize: 22,
+    },
+    medInfo: {
+        flex: 1,
     },
     medName: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#4CAF50',
+        fontSize: 17,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        marginBottom: 2,
+    },
+    medForme: {
+        fontSize: 13,
+        color: COLORS.text.secondary,
     },
     dosageBadge: {
-        backgroundColor: 'rgba(74, 144, 226, 0.2)',
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: 'rgba(74, 144, 226, 0.4)',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: BORDER_RADIUS.md,
     },
     dosageText: {
-        color: '#4A90E2',
+        color: '#fff',
         fontSize: 12,
-        fontWeight: 'bold',
+        fontWeight: '700',
     },
-    medDetails: {
-        color: '#e0e0e0',
-        marginBottom: 8,
-        fontSize: 14,
+    cardDivider: {
+        height: 1,
+        backgroundColor: COLORS.background.glassBorder,
+        marginBottom: 14,
     },
     instructionContainer: {
         flexDirection: 'row',
+        justifyContent: 'space-around',
+    },
+    instructionItem: {
+        flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-        padding: 8,
-        borderRadius: 8,
     },
     instructionIcon: {
-        marginRight: 8,
-        fontSize: 14,
+        fontSize: 20,
+        marginRight: 10,
     },
-    medInstruction: {
-        fontStyle: 'italic',
-        color: '#b8b8d1',
-        fontSize: 14,
+    instructionLabel: {
+        fontSize: 11,
+        color: COLORS.text.muted,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginBottom: 2,
+    },
+    instructionValue: {
+        fontSize: 15,
+        color: COLORS.text.primary,
+        fontWeight: '600',
     },
     footer: {
-        marginTop: 10,
-        marginBottom: 10,
-    },
-    orderButton: {
-        shadowColor: '#4CAF50',
-        shadowOpacity: 0.4,
-        shadowRadius: 10,
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: 20,
+        paddingBottom: 30,
+        backgroundColor: COLORS.background.dark,
     },
 });
 

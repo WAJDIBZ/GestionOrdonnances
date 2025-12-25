@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS, SHADOWS, GRADIENTS, BORDER_RADIUS } from '../../theme/colors';
 
 const ChatMessage = ({ message, index }) => {
     const isUser = message.sender === 'user';
@@ -137,7 +138,7 @@ const ChatMessage = ({ message, index }) => {
 
 const styles = StyleSheet.create({
     messageContainer: {
-        marginVertical: 6,
+        marginVertical: 8,
         maxWidth: '85%',
     },
     userMessageContainer: {
@@ -149,24 +150,26 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
     },
     messageBubble: {
-        borderRadius: 20,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
+        borderRadius: BORDER_RADIUS.xl,
+        paddingHorizontal: 18,
+        paddingVertical: 14,
         position: 'relative',
         overflow: 'hidden',
     },
     userBubble: {
-        backgroundColor: '#667eea',
-        borderBottomRightRadius: 4,
+        backgroundColor: COLORS.primary.main,
+        borderBottomRightRadius: 6,
+        ...SHADOWS.medium,
     },
     botBubble: {
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        backgroundColor: COLORS.background.glass,
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-        borderBottomLeftRadius: 4,
+        borderColor: COLORS.background.glassBorder,
+        borderBottomLeftRadius: 6,
     },
     errorBubble: {
-        borderColor: 'rgba(255, 107, 107, 0.5)',
+        borderColor: COLORS.status.error.border,
+        backgroundColor: COLORS.status.error.bg,
     },
     messageText: {
         fontSize: 16,
@@ -176,64 +179,64 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
     },
     botText: {
-        color: 'rgba(255, 255, 255, 0.9)',
+        color: COLORS.text.primary,
     },
     timestamp: {
         fontSize: 11,
-        marginTop: 6,
-        opacity: 0.6,
+        marginTop: 8,
+        fontWeight: '500',
     },
     userTimestamp: {
-        color: '#FFFFFF',
+        color: COLORS.text.muted,
         textAlign: 'right',
     },
     botTimestamp: {
-        color: '#FFFFFF',
+        color: COLORS.text.muted,
         textAlign: 'left',
     },
     urgencyContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: 12,
-        borderRadius: 12,
+        padding: 14,
+        borderRadius: BORDER_RADIUS.lg,
         borderWidth: 1,
         marginVertical: 12,
         width: '100%',
     },
     urgencyLabel: {
         fontSize: 12,
-        fontWeight: 'bold',
+        fontWeight: '700',
         letterSpacing: 0.5,
     },
     urgencyValue: {
         fontSize: 14,
-        fontWeight: 'bold',
+        fontWeight: '800',
         textTransform: 'uppercase',
     },
     disclaimerText: {
         fontSize: 12,
         fontStyle: 'italic',
-        color: 'rgba(255, 255, 255, 0.5)',
-        marginTop: 12,
+        color: COLORS.text.muted,
+        marginTop: 14,
         borderTopWidth: 1,
-        borderTopColor: 'rgba(255, 255, 255, 0.1)',
-        paddingTop: 8,
+        borderTopColor: COLORS.background.glassBorder,
+        paddingTop: 10,
     },
     urgencyBadge: {
-        marginTop: 10,
-        borderRadius: 12,
+        marginTop: 12,
+        borderRadius: BORDER_RADIUS.lg,
         overflow: 'hidden',
         alignSelf: 'flex-start',
     },
     urgencyGradient: {
-        paddingHorizontal: 12,
-        paddingVertical: 6,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
     },
     urgencyText: {
         color: '#FFFFFF',
         fontSize: 13,
-        fontWeight: 'bold',
+        fontWeight: '700',
     },
 });
 

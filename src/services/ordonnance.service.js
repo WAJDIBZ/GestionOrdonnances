@@ -19,7 +19,7 @@ const INITIAL_ORDONNANCES = [
         patientId: 'u_patient_1',
         medecinId: 'u_medecin_2',
         medecinName: 'Dr. Strange',
-        date: '2025-02-15',
+        date: '2025-12-11',
         medicaments: [
             { idMedicament: 'm002', nom: 'Spasfon', quantiteParJour: 3, duree: 3 }
         ]

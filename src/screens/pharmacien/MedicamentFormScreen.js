@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useMedicament } from '../../context/MedicamentContext';
 import { validateMedicamentForm } from '../../services/validation.service';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Input from '../../components/common/Input';
 import Button from '../../components/common/Button';
@@ -68,63 +70,107 @@ const MedicamentFormScreen = ({ route, navigation }) => {
 
     return (
         <ScreenWrapper>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+            <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                <MotiView
+                    from={{ opacity: 0, translateY: -20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ type: 'spring' }}
+                >
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                        <Text style={styles.backIcon}>←</Text>
+                        <Text style={styles.backText}>Retour</Text>
+                    </TouchableOpacity>
+                </MotiView>
+
                 <MotiView
                     from={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ type: 'spring' }}
+                    transition={{ delay: 100, type: 'spring' }}
                 >
-                    <Card style={styles.card}>
+                    <Card style={styles.headerCard} variant="gradient">
+                        <View style={styles.headerTop}>
+                            <View style={styles.headerIconWrapper}>
+                                <Text style={styles.headerIcon}>{medicament ? '✏️' : '➕'}</Text>
+                            </View>
+                            <LinearGradient
+                                colors={medicament ? GRADIENTS.warning : GRADIENTS.success}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={styles.typeBadge}
+                            >
+                                <Text style={styles.typeBadgeText}>{medicament ? 'MODIFICATION' : 'NOUVEAU'}</Text>
+                            </LinearGradient>
+                        </View>
                         <Text style={styles.title}>{medicament ? 'Modifier' : 'Ajouter'} un médicament</Text>
-
-                        <Input
-                            label="Nom"
-                            value={nom}
-                            onChangeText={setNom}
-                            placeholder="Ex: Doliprane"
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
-                        />
-                        <Input
-                            label="Dosage"
-                            value={dosage}
-                            onChangeText={setDosage}
-                            placeholder="Ex: 1000mg"
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
-                        />
-                        <Input
-                            label="Forme"
-                            value={forme}
-                            onChangeText={setForme}
-                            placeholder="Ex: Comprimé"
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
-                        />
-                        <Input
-                            label="Quantité en stock"
-                            value={qteStock}
-                            onChangeText={setQteStock}
-                            placeholder="Ex: 50"
-                            keyboardType="numeric"
-                            style={styles.inputContainer}
-                            inputStyle={styles.input}
-                            labelStyle={styles.label}
-                            placeholderTextColor="rgba(255,255,255,0.5)"
-                        />
-
-                        <Button
-                            title={medicament ? "Mettre à jour" : "Ajouter"}
-                            onPress={handleSubmit}
-                            style={styles.submitBtn}
-                        />
+                        <Text style={styles.subtitle}>
+                            {medicament 
+                                ? 'Mettez à jour les informations du médicament' 
+                                : 'Remplissez les informations du nouveau médicament'}
+                        </Text>
                     </Card>
+                </MotiView>
+
+                <MotiView
+                    from={{ opacity: 0, translateY: 20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ delay: 200, type: 'spring' }}
+                >
+                    <Card style={styles.formCard} variant="elevated">
+                        <View style={styles.formSection}>
+                            <Text style={styles.sectionLabel}>INFORMATIONS</Text>
+                            <Input
+                                label="Nom du médicament"
+                                value={nom}
+                                onChangeText={setNom}
+                                placeholder="Ex: Doliprane"
+                                icon="💊"
+                            />
+                            <Input
+                                label="Dosage"
+                                value={dosage}
+                                onChangeText={setDosage}
+                                placeholder="Ex: 1000mg"
+                                icon="⚖️"
+                            />
+                            <Input
+                                label="Forme"
+                                value={forme}
+                                onChangeText={setForme}
+                                placeholder="Ex: Comprimé"
+                                icon="💉"
+                            />
+                        </View>
+                        
+                        <View style={styles.divider} />
+                        
+                        <View style={styles.formSection}>
+                            <Text style={styles.sectionLabel}>STOCK</Text>
+                            <Input
+                                label="Quantité en stock"
+                                value={qteStock}
+                                onChangeText={setQteStock}
+                                placeholder="Ex: 50"
+                                keyboardType="numeric"
+                                icon="📦"
+                            />
+                        </View>
+                    </Card>
+                </MotiView>
+
+                <MotiView
+                    from={{ opacity: 0, translateY: 20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ delay: 400, type: 'spring' }}
+                    style={styles.footer}
+                >
+                    <Button
+                        title={medicament ? "Mettre à jour" : "Ajouter le médicament"}
+                        onPress={handleSubmit}
+                        variant={medicament ? "warning" : "success"}
+                        size="large"
+                        icon={medicament ? "✓" : "➕"}
+                        glow
+                    />
                 </MotiView>
             </ScrollView>
         </ScreenWrapper>
@@ -133,35 +179,85 @@ const MedicamentFormScreen = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
     scrollContent: {
-        paddingVertical: 20,
+        paddingBottom: 40,
     },
-    card: {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-        borderWidth: 1,
-    },
-    title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        marginBottom: 30,
-        textAlign: 'center',
-        color: '#fff',
-    },
-    inputContainer: {
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
         marginBottom: 20,
     },
-    input: {
-        backgroundColor: 'rgba(0, 0, 0, 0.2)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
+    backIcon: {
+        fontSize: 24,
+        color: COLORS.primary.main,
+        marginRight: 8,
+    },
+    backText: {
+        fontSize: 16,
+        color: COLORS.primary.main,
+        fontWeight: '600',
+    },
+    headerCard: {
+        marginBottom: 24,
+    },
+    headerTop: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    headerIconWrapper: {
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        backgroundColor: COLORS.primary.soft,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerIcon: {
+        fontSize: 28,
+    },
+    typeBadge: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: BORDER_RADIUS.full,
+    },
+    typeBadgeText: {
         color: '#fff',
-        borderWidth: 1,
+        fontSize: 11,
+        fontWeight: '700',
+        letterSpacing: 1,
     },
-    label: {
-        color: '#e0e0e0',
+    title: {
+        fontSize: 26,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        marginBottom: 4,
+        letterSpacing: -0.5,
     },
-    submitBtn: {
-        marginTop: 20,
-        backgroundColor: '#4CAF50',
+    subtitle: {
+        fontSize: 15,
+        color: COLORS.text.secondary,
+    },
+    formCard: {
+        marginBottom: 24,
+    },
+    formSection: {
+        marginBottom: 8,
+    },
+    sectionLabel: {
+        fontSize: 11,
+        fontWeight: '700',
+        color: COLORS.text.muted,
+        letterSpacing: 1.5,
+        marginBottom: 16,
+    },
+    divider: {
+        height: 1,
+        backgroundColor: COLORS.background.glassBorder,
+        marginVertical: 16,
+    },
+    footer: {
+        marginTop: 10,
     },
 });
 

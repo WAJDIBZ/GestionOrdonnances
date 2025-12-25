@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { MotiView } from '../common/MotiWrapper';
 import { LinearGradient } from 'expo-linear-gradient';
+import { COLORS, SHADOWS, GRADIENTS } from '../../theme/colors';
 
 const ChatBotCharacter = ({ state = 'idle' }) => {
     
@@ -46,7 +47,7 @@ const ChatBotCharacter = ({ state = 'idle' }) => {
                 style={styles.characterContainer}
             >
                 <LinearGradient
-                    colors={['#667eea', '#764ba2', '#f093fb']}
+                    colors={[...GRADIENTS.primary, '#f093fb']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.characterGradient}
@@ -124,11 +125,7 @@ const styles = StyleSheet.create({
         height: 120,
         borderRadius: 60,
         overflow: 'visible',
-        elevation: 10,
-        shadowColor: '#667eea',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.4,
-        shadowRadius: 16,
+        ...SHADOWS.large,
     },
     characterGradient: {
         width: '100%',
@@ -137,7 +134,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 4,
-        borderColor: 'rgba(255, 255, 255, 0.3)',
+        borderColor: 'rgba(255, 255, 255, 0.4)',
     },
     head: {
         alignItems: 'center',
@@ -148,22 +145,22 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     eye: {
-        width: 10,
-        height: 10,
-        borderRadius: 5,
+        width: 12,
+        height: 12,
+        borderRadius: 6,
         backgroundColor: '#fff',
     },
     eyeLeft: {
-        marginRight: 16,
+        marginRight: 18,
     },
     eyeRight: {
-        marginLeft: 16,
+        marginLeft: 18,
     },
     mouth: {
-        width: 30,
-        height: 15,
-        borderBottomLeftRadius: 15,
-        borderBottomRightRadius: 15,
+        width: 32,
+        height: 16,
+        borderBottomLeftRadius: 16,
+        borderBottomRightRadius: 16,
         borderWidth: 3,
         borderTopWidth: 0,
         borderColor: '#fff',
@@ -174,29 +171,29 @@ const styles = StyleSheet.create({
         right: 15,
     },
     stethoscopeCircle: {
-        width: 12,
-        height: 12,
-        borderRadius: 6,
+        width: 14,
+        height: 14,
+        borderRadius: 7,
         backgroundColor: '#fff',
         borderWidth: 2,
-        borderColor: '#667eea',
+        borderColor: COLORS.primary.main,
     },
     stethoscopeLine: {
         width: 2,
-        height: 20,
+        height: 22,
         backgroundColor: '#fff',
         position: 'absolute',
-        top: 12,
-        left: 5,
+        top: 14,
+        left: 6,
     },
     glow: {
         position: 'absolute',
-        width: 140,
-        height: 140,
-        borderRadius: 70,
-        backgroundColor: 'rgba(102, 126, 234, 0.3)',
-        top: -10,
-        left: -10,
+        width: 150,
+        height: 150,
+        borderRadius: 75,
+        backgroundColor: COLORS.primary.main,
+        top: -15,
+        left: -15,
         zIndex: -1,
     },
 });

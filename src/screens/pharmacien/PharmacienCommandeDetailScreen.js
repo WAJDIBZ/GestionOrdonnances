@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView } from '../../components/common/MotiWrapper';
 import { useCommande } from '../../context/CommandeContext';
 import { validateMedicamentsDisponibilite } from '../../services/medicament.service';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS } from '../../theme/colors';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
@@ -46,64 +48,161 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
         }
     };
 
+    const getStatusStep = () => {
+        switch (status) {
+            case 'en_attente': return 1;
+            case 'en_preparation': return 2;
+            case 'prete': return 3;
+            default: return 1;
+        }
+    };
+
     return (
         <ScreenWrapper>
-            <MotiView
-                from={{ opacity: 0, translateY: -20 }}
-                animate={{ opacity: 1, translateY: 0 }}
-                transition={{ type: 'spring' }}
-            >
-                <Card style={styles.headerCard}>
-                    <View style={styles.row}>
-                        <View>
-                            <Text style={styles.label}>Commande</Text>
-                            <Text style={styles.title}>#{commande.id.slice(-4)}</Text>
-                        </View>
-                        <Badge status={status} />
-                    </View>
-                    <View style={styles.divider} />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>📅 Date :</Text>
-                        <Text style={styles.infoValue}>{new Date(commande.dateCreation).toLocaleString()}</Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>📍 Livraison :</Text>
-                        <Text style={styles.infoValue}>{commande.adresseLivraison}</Text>
-                    </View>
-                    {commande.note ? (
-                        <View style={styles.noteContainer}>
-                            <Text style={styles.noteLabel}>Note du patient :</Text>
-                            <Text style={styles.note}>{commande.note}</Text>
-                        </View>
-                    ) : null}
-                </Card>
-            </MotiView>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+                <Text style={styles.backIcon}>←</Text>
+                <Text style={styles.backText}>Retour</Text>
+            </TouchableOpacity>
 
-            <Text style={styles.sectionTitle}>Médicaments à préparer</Text>
-            <ScrollView style={styles.list} contentContainerStyle={{ paddingBottom: 20 }}>
-                {commande.medicaments.map((med, index) => (
+            <ScrollView 
+                style={styles.scrollView} 
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                <MotiView
+                    from={{ opacity: 0, translateY: -20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ type: 'spring' }}
+                >
+                    <Card style={styles.headerCard} variant="gradient">
+                        <View style={styles.headerTop}>
+                            <View style={styles.headerIconWrapper}>
+                                <Text style={styles.headerIcon}>📦</Text>
+                            </View>
+                            <Badge status={status} />
+                        </View>
+                        <Text style={styles.headerLabel}>COMMANDE</Text>
+                        <Text style={styles.title}>#{commande.id.slice(-4)}</Text>
+                        
+                        <View style={styles.progressContainer}>
+                            <View style={styles.progressTrack}>
+                                <LinearGradient
+                                    colors={GRADIENTS.success}
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 0 }}
+                                    style={[styles.progressFill, { width: `${(getStatusStep() / 3) * 100}%` }]}
+                                />
+                            </View>
+                            <View style={styles.progressSteps}>
+                                {['En attente', 'Préparation', 'Prête'].map((step, index) => (
+                                    <View key={step} style={styles.progressStep}>
+                                        <View style={[
+                                            styles.progressDot,
+                                            index < getStatusStep() && styles.progressDotActive
+                                        ]}>
+                                            {index < getStatusStep() && <Text style={styles.progressCheck}>✓</Text>}
+                                        </View>
+                                        <Text style={[
+                                            styles.progressLabel,
+                                            index < getStatusStep() && styles.progressLabelActive
+                                        ]}>{step}</Text>
+                                    </View>
+                                ))}
+                            </View>
+                        </View>
+                    </Card>
+                </MotiView>
+
+                <MotiView
+                    from={{ opacity: 0, translateX: -20 }}
+                    animate={{ opacity: 1, translateX: 0 }}
+                    transition={{ delay: 200, type: 'spring' }}
+                >
+                    <Card style={styles.infoCard} variant="elevated">
+                        <View style={styles.infoGrid}>
+                            <View style={styles.infoItem}>
+                                <Text style={styles.infoIcon}>📅</Text>
+                                <View>
+                                    <Text style={styles.infoLabel}>Date</Text>
+                                    <Text style={styles.infoValue}>
+                                        {new Date(commande.dateCreation).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
+                                    </Text>
+                                </View>
+                            </View>
+                            <View style={styles.infoItem}>
+                                <Text style={styles.infoIcon}>👤</Text>
+                                <View>
+                                    <Text style={styles.infoLabel}>Patient</Text>
+                                    <Text style={styles.infoValue}>#{commande.patientId.slice(-4)}</Text>
+                                </View>
+                            </View>
+                        </View>
+                        <View style={styles.addressRow}>
+                            <Text style={styles.addressIcon}>📍</Text>
+                            <View style={styles.addressContent}>
+                                <Text style={styles.addressLabel}>Livraison</Text>
+                                <Text style={styles.addressValue}>{commande.adresseLivraison}</Text>
+                            </View>
+                        </View>
+                        {commande.note ? (
+                            <View style={styles.noteContainer}>
+                                <Text style={styles.noteIcon}>📝</Text>
+                                <View style={styles.noteContent}>
+                                    <Text style={styles.noteLabel}>Note du patient</Text>
+                                    <Text style={styles.noteText}>{commande.note}</Text>
+                                </View>
+                            </View>
+                        ) : null}
+                    </Card>
+                </MotiView>
+
+                <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>Médicaments à préparer</Text>
+                    <View style={styles.countBadge}>
+                        <Text style={styles.countText}>{commande.medicaments?.length || 0}</Text>
+                    </View>
+                </View>
+
+                {(commande.medicaments || []).map((med, index) => (
                     <MotiView
                         key={index}
                         from={{ opacity: 0, translateX: -20 }}
                         animate={{ opacity: 1, translateX: 0 }}
                         transition={{ delay: index * 100 + 300, type: 'spring' }}
                     >
-                        <Card style={styles.medCard}>
+                        <Card style={styles.medCard} variant="elevated">
                             <View style={styles.medHeader}>
-                                <Text style={styles.medName}>{med.nom}</Text>
-                                <View style={styles.dosageBadge}>
-                                    <Text style={styles.dosageText}>{med.dosage}</Text>
+                                <View style={styles.medIconWrapper}>
+                                    <Text style={styles.medIcon}>💊</Text>
+                                </View>
+                                <View style={styles.medInfo}>
+                                    <Text style={styles.medName}>{med.nom}</Text>
+                                    <LinearGradient
+                                        colors={GRADIENTS.primary}
+                                        start={{ x: 0, y: 0 }}
+                                        end={{ x: 1, y: 0 }}
+                                        style={styles.dosageBadge}
+                                    >
+                                        <Text style={styles.dosageText}>{med.dosage}</Text>
+                                    </LinearGradient>
                                 </View>
                             </View>
+                            <View style={styles.cardDivider} />
                             <View style={styles.medDetailsContainer}>
-                                <Text style={styles.medDetail}>
-                                    <Text style={styles.medDetailLabel}>Durée : </Text>
-                                    {med.duree} jours
-                                </Text>
-                                <Text style={styles.medDetail}>
-                                    <Text style={styles.medDetailLabel}>Posologie : </Text>
-                                    {med.quantiteParJour}x / jour
-                                </Text>
+                                <View style={styles.medDetailItem}>
+                                    <Text style={styles.medDetailIcon}>🕒</Text>
+                                    <View>
+                                        <Text style={styles.medDetailLabel}>Posologie</Text>
+                                        <Text style={styles.medDetailValue}>{med.quantiteParJour}x / jour</Text>
+                                    </View>
+                                </View>
+                                <View style={styles.medDetailItem}>
+                                    <Text style={styles.medDetailIcon}>📅</Text>
+                                    <View>
+                                        <Text style={styles.medDetailLabel}>Durée</Text>
+                                        <Text style={styles.medDetailValue}>{med.duree} jours</Text>
+                                    </View>
+                                </View>
                             </View>
                         </Card>
                     </MotiView>
@@ -114,32 +213,42 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
                 from={{ opacity: 0, translateY: 20 }}
                 animate={{ opacity: 1, translateY: 0 }}
                 transition={{ delay: 500, type: 'spring' }}
-                style={styles.actions}
+                style={styles.footer}
             >
                 {status === 'en_attente' && (
                     <Button
                         title="Passer en Préparation"
                         onPress={() => handleStatusChange('en_preparation')}
-                        style={styles.actionButton}
+                        variant="warning"
+                        size="large"
+                        icon="🔧"
                         loading={loading}
+                        glow
                     />
                 )}
                 {status === 'en_preparation' && (
                     <Button
                         title="Marquer comme Prête"
                         onPress={() => handleStatusChange('prete')}
-                        style={styles.actionButton}
+                        variant="success"
+                        size="large"
+                        icon="✓"
                         loading={loading}
+                        glow
                     />
                 )}
                 {status === 'prete' && (
-                    <Button
-                        title="Commande Terminée"
-                        variant="secondary"
-                        disabled={true}
-                        onPress={() => { }}
-                        style={styles.disabledButton}
-                    />
+                    <View style={styles.completedBadge}>
+                        <LinearGradient
+                            colors={GRADIENTS.success}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            style={styles.completedGradient}
+                        >
+                            <Text style={styles.completedIcon}>✓</Text>
+                            <Text style={styles.completedText}>Commande Prête</Text>
+                        </LinearGradient>
+                    </View>
                 )}
             </MotiView>
         </ScreenWrapper>
@@ -147,126 +256,316 @@ const PharmacienCommandeDetailScreen = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+    backButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    backIcon: {
+        fontSize: 24,
+        color: COLORS.primary.main,
+        marginRight: 8,
+    },
+    backText: {
+        fontSize: 16,
+        color: COLORS.primary.main,
+        fontWeight: '600',
+    },
     headerCard: {
         marginBottom: 20,
-        borderLeftWidth: 4,
-        borderLeftColor: '#FF9800',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
     },
-    row: {
+    headerTop: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 15,
+        marginBottom: 16,
     },
-    label: {
+    headerIconWrapper: {
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        backgroundColor: COLORS.status.warning.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    headerIcon: {
+        fontSize: 28,
+    },
+    headerLabel: {
         fontSize: 12,
-        color: '#b8b8d1',
-        marginBottom: 2,
+        fontWeight: '700',
+        color: COLORS.text.muted,
+        letterSpacing: 1.5,
+        marginBottom: 4,
     },
     title: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 32,
+        fontWeight: '800',
+        color: COLORS.text.primary,
+        letterSpacing: -0.5,
+        marginBottom: 20,
     },
-    divider: {
-        height: 1,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        marginBottom: 15,
+    progressContainer: {
+        marginTop: 8,
     },
-    infoRow: {
+    progressTrack: {
+        height: 6,
+        backgroundColor: COLORS.background.glassBorder,
+        borderRadius: 3,
+        overflow: 'hidden',
+        marginBottom: 16,
+    },
+    progressFill: {
+        height: '100%',
+        borderRadius: 3,
+    },
+    progressSteps: {
         flexDirection: 'row',
-        marginBottom: 8,
+        justifyContent: 'space-between',
+    },
+    progressStep: {
+        alignItems: 'center',
+    },
+    progressDot: {
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        backgroundColor: COLORS.background.glassBorder,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 6,
+    },
+    progressDotActive: {
+        backgroundColor: COLORS.status.success.text,
+    },
+    progressCheck: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    progressLabel: {
+        fontSize: 11,
+        color: COLORS.text.muted,
+        fontWeight: '500',
+    },
+    progressLabelActive: {
+        color: COLORS.status.success.text,
+    },
+    infoCard: {
+        marginBottom: 20,
+    },
+    infoGrid: {
+        flexDirection: 'row',
+        marginBottom: 16,
+    },
+    infoItem: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    infoIcon: {
+        fontSize: 20,
+        marginRight: 10,
     },
     infoLabel: {
-        color: '#b8b8d1',
-        width: 100,
-        fontSize: 14,
+        fontSize: 11,
+        color: COLORS.text.muted,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginBottom: 2,
     },
     infoValue: {
-        color: '#fff',
+        fontSize: 15,
+        color: COLORS.text.primary,
+        fontWeight: '600',
+    },
+    addressRow: {
+        flexDirection: 'row',
+        backgroundColor: COLORS.background.glass,
+        padding: 14,
+        borderRadius: BORDER_RADIUS.lg,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+        marginBottom: 12,
+    },
+    addressIcon: {
+        fontSize: 20,
+        marginRight: 12,
+    },
+    addressContent: {
         flex: 1,
-        fontSize: 14,
+    },
+    addressLabel: {
+        fontSize: 11,
+        color: COLORS.text.muted,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginBottom: 4,
+    },
+    addressValue: {
+        fontSize: 15,
+        color: COLORS.text.primary,
         fontWeight: '500',
     },
     noteContainer: {
-        marginTop: 10,
-        padding: 10,
-        backgroundColor: 'rgba(255, 152, 0, 0.1)',
-        borderRadius: 8,
+        flexDirection: 'row',
+        backgroundColor: COLORS.status.warning.bg,
+        padding: 14,
+        borderRadius: BORDER_RADIUS.lg,
         borderWidth: 1,
-        borderColor: 'rgba(255, 152, 0, 0.3)',
+        borderColor: COLORS.status.warning.border,
+    },
+    noteIcon: {
+        fontSize: 20,
+        marginRight: 12,
+    },
+    noteContent: {
+        flex: 1,
     },
     noteLabel: {
-        color: '#FF9800',
-        fontSize: 12,
-        fontWeight: 'bold',
+        fontSize: 11,
+        color: COLORS.status.warning.text,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
         marginBottom: 4,
+        fontWeight: '600',
     },
-    note: {
+    noteText: {
         fontStyle: 'italic',
-        color: '#e0e0e0',
+        color: COLORS.text.primary,
         fontSize: 14,
+        lineHeight: 20,
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 16,
     },
     sectionTitle: {
         fontSize: 20,
-        fontWeight: 'bold',
-        marginBottom: 15,
-        color: '#fff',
-        marginTop: 10,
+        fontWeight: '700',
+        color: COLORS.text.primary,
+        letterSpacing: -0.3,
     },
-    list: {
+    countBadge: {
+        backgroundColor: COLORS.secondary.main,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginLeft: 10,
+    },
+    countText: {
+        color: '#fff',
+        fontSize: 14,
+        fontWeight: '700',
+    },
+    scrollView: {
         flex: 1,
     },
+    scrollContent: {
+        paddingBottom: 120,
+    },
     medCard: {
-        marginBottom: 12,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        marginBottom: 14,
     },
     medHeader: {
         flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 14,
+    },
+    medIconWrapper: {
+        width: 44,
+        height: 44,
+        borderRadius: 12,
+        backgroundColor: COLORS.status.success.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 12,
+    },
+    medIcon: {
+        fontSize: 22,
+    },
+    medInfo: {
+        flex: 1,
+        flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 12,
     },
     medName: {
-        fontWeight: 'bold',
-        fontSize: 18,
-        color: '#fff',
+        fontWeight: '700',
+        fontSize: 17,
+        color: COLORS.text.primary,
     },
     dosageBadge: {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-        borderRadius: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: BORDER_RADIUS.md,
     },
     dosageText: {
-        color: '#b8b8d1',
+        color: '#fff',
         fontSize: 12,
-        fontWeight: 'bold',
+        fontWeight: '700',
+    },
+    cardDivider: {
+        height: 1,
+        backgroundColor: COLORS.background.glassBorder,
+        marginBottom: 14,
     },
     medDetailsContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'space-around',
     },
-    medDetail: {
-        color: '#e0e0e0',
-        fontSize: 14,
+    medDetailItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    medDetailIcon: {
+        fontSize: 18,
+        marginRight: 10,
     },
     medDetailLabel: {
-        color: '#b8b8d1',
+        fontSize: 11,
+        color: COLORS.text.muted,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginBottom: 2,
     },
-    actions: {
-        marginTop: 10,
-        marginBottom: 10,
+    medDetailValue: {
+        fontSize: 15,
+        color: COLORS.text.primary,
+        fontWeight: '600',
     },
-    actionButton: {
-        shadowColor: '#FF9800',
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
+    footer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        padding: 20,
+        paddingBottom: 30,
+        backgroundColor: COLORS.background.dark,
     },
-    disabledButton: {
-        opacity: 0.7,
-    }
+    completedBadge: {
+        borderRadius: BORDER_RADIUS.lg,
+        overflow: 'hidden',
+    },
+    completedGradient: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 18,
+    },
+    completedIcon: {
+        color: '#fff',
+        fontSize: 20,
+        marginRight: 10,
+    },
+    completedText: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: '700',
+    },
 });
 
 export default PharmacienCommandeDetailScreen;

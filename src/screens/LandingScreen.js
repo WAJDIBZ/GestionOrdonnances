@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, Dimensions, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MotiView, MotiText } from '../components/common/MotiWrapper';
+import { COLORS, SHADOWS, BORDER_RADIUS, GRADIENTS, FONT_SIZE } from '../theme/colors';
 import Button from '../components/common/Button';
 
 const { width, height } = Dimensions.get('window');
@@ -10,12 +11,12 @@ const LandingScreen = ({ navigation }) => {
 
     return (
         <LinearGradient
-            colors={['#0f0c29', '#302b63', '#24243e']}
+            colors={GRADIENTS.background}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.container}
         >
-            <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 <MotiView
                     from={{ opacity: 0, translateY: 50 }}
                     animate={{ opacity: 1, translateY: 0 }}
@@ -28,11 +29,32 @@ const LandingScreen = ({ navigation }) => {
                         transition={{ type: 'spring', delay: 300, damping: 15 }}
                         style={styles.imageContainer}
                     >
-                        <Image
-                            source={require('../../assets/medical_hero.png')}
-                            style={styles.heroImage}
-                            resizeMode="contain"
-                        />
+                        <LinearGradient
+                            colors={['rgba(102, 126, 234, 0.2)', 'rgba(118, 75, 162, 0.1)']}
+                            style={styles.imageGlow}
+                        >
+                            <Image
+                                source={require('../../assets/medical_hero.png')}
+                                style={styles.heroImage}
+                                resizeMode="contain"
+                            />
+                        </LinearGradient>
+                    </MotiView>
+
+                    <MotiView
+                        from={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ type: 'spring', delay: 500 }}
+                        style={styles.badgeContainer}
+                    >
+                        <LinearGradient
+                            colors={GRADIENTS.gold}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            style={styles.premiumBadge}
+                        >
+                            <Text style={styles.premiumBadgeText}>✨ PREMIUM</Text>
+                        </LinearGradient>
                     </MotiView>
 
                     <MotiText
@@ -41,7 +63,8 @@ const LandingScreen = ({ navigation }) => {
                         transition={{ type: 'timing', delay: 600, duration: 600 }}
                         style={styles.title}
                     >
-                        Votre Santé,{'\n'}Simplifiée
+                        Votre Santé,{'\n'}
+                        <Text style={styles.titleAccent}>Simplifiée</Text>
                     </MotiText>
 
                     <MotiText
@@ -62,8 +85,11 @@ const LandingScreen = ({ navigation }) => {
                         <Button
                             title="Commencer Maintenant"
                             onPress={() => navigation.navigate('Login')}
-                            style={styles.ctaButton}
-                            textStyle={styles.ctaText}
+                            variant="gold"
+                            size="large"
+                            icon="→"
+                            iconPosition="right"
+                            glow
                         />
                     </MotiView>
                 </MotiView>
@@ -74,7 +100,10 @@ const LandingScreen = ({ navigation }) => {
                     transition={{ type: 'timing', delay: 1500, duration: 600 }}
                     style={styles.featuresSection}
                 >
-                    <Text style={styles.sectionTitle}>Pourquoi MediPlan ?</Text>
+                    <View style={styles.sectionHeader}>
+                        <Text style={styles.sectionLabel}>FONCTIONNALITÉS</Text>
+                        <Text style={styles.sectionTitle}>Pourquoi MediPlan ?</Text>
+                    </View>
 
                     <View style={styles.featuresGrid}>
                         <FeatureCard
@@ -82,24 +111,28 @@ const LandingScreen = ({ navigation }) => {
                             title="Suivi de vos ordonnances"
                             description="Accédez à toutes vos prescriptions en un seul endroit"
                             delay={1600}
+                            gradient={GRADIENTS.primary}
                         />
                         <FeatureCard
                             icon="🏥"
                             title="Commande en pharmacie"
                             description="Commandez vos médicaments directement depuis l'app"
                             delay={1800}
+                            gradient={GRADIENTS.secondary}
                         />
                         <FeatureCard
                             icon="🔒"
                             title="Sécurisé & Confidentiel"
                             description="Vos données médicales sont protégées et chiffrées"
                             delay={2000}
+                            gradient={GRADIENTS.success}
                         />
                         <FeatureCard
                             icon="⚡"
                             title="Rapide & Efficace"
                             description="Gagnez du temps avec notre interface intuitive"
                             delay={2200}
+                            gradient={GRADIENTS.gold}
                         />
                     </View>
                 </MotiView>
@@ -110,7 +143,10 @@ const LandingScreen = ({ navigation }) => {
                     transition={{ type: 'timing', delay: 2400, duration: 600 }}
                     style={styles.howItWorksSection}
                 >
-                    <Text style={styles.sectionTitle}>Comment ça marche ?</Text>
+                    <View style={styles.sectionHeader}>
+                        <Text style={styles.sectionLabel}>PROCESSUS</Text>
+                        <Text style={styles.sectionTitle}>Comment ça marche ?</Text>
+                    </View>
 
                     <View style={styles.stepsContainer}>
                         <StepCard
@@ -143,27 +179,49 @@ const LandingScreen = ({ navigation }) => {
                     transition={{ type: 'spring', delay: 3200 }}
                     style={styles.finalCTA}
                 >
-                    <Text style={styles.finalCTATitle}>Prêt à commencer ?</Text>
-                    <Text style={styles.finalCTASubtitle}>Rejoignez des milliers d'utilisateurs satisfaits</Text>
-                    <Button
-                        title="Créer mon compte"
-                        onPress={() => navigation.navigate('Login')}
-                        style={styles.finalCTAButton}
-                    />
+                    <LinearGradient
+                        colors={['rgba(102, 126, 234, 0.15)', 'rgba(118, 75, 162, 0.1)']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.finalCTACard}
+                    >
+                        <Text style={styles.finalCTAEmoji}>🚀</Text>
+                        <Text style={styles.finalCTATitle}>Prêt à commencer ?</Text>
+                        <Text style={styles.finalCTASubtitle}>Rejoignez des milliers d'utilisateurs satisfaits</Text>
+                        <Button
+                            title="Créer mon compte"
+                            onPress={() => navigation.navigate('Login')}
+                            variant="success"
+                            size="large"
+                            glow
+                        />
+                    </LinearGradient>
                 </MotiView>
+
+                <View style={styles.footer}>
+                    <Text style={styles.footerText}>MediPlan © 2025</Text>
+                    <Text style={styles.footerSubtext}>Votre santé, notre priorité</Text>
+                </View>
             </ScrollView>
         </LinearGradient>
     );
 };
 
-const FeatureCard = ({ icon, title, description, delay }) => (
+const FeatureCard = ({ icon, title, description, delay, gradient }) => (
     <MotiView
         from={{ opacity: 0, translateY: 20 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: 'spring', delay }}
         style={styles.featureCard}
     >
-        <Text style={styles.featureIcon}>{icon}</Text>
+        <LinearGradient
+            colors={gradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.featureIconWrapper}
+        >
+            <Text style={styles.featureIcon}>{icon}</Text>
+        </LinearGradient>
         <Text style={styles.featureTitle}>{title}</Text>
         <Text style={styles.featureDescription}>{description}</Text>
     </MotiView>
@@ -176,21 +234,32 @@ const StepCard = ({ number, title, description, image, delay, isLast }) => (
         transition={{ type: 'spring', delay }}
         style={styles.stepCard}
     >
-        <View style={styles.stepNumber}>
-            <Text style={styles.stepNumberText}>{number}</Text>
+        <View style={styles.stepNumberContainer}>
+            <LinearGradient
+                colors={GRADIENTS.primary}
+                style={styles.stepNumber}
+            >
+                <Text style={styles.stepNumberText}>{number}</Text>
+            </LinearGradient>
+            {!isLast && <View style={styles.stepLine} />}
         </View>
         <View style={styles.stepContent}>
             {image && (
-                <Image
-                    source={image}
-                    style={styles.stepImage}
-                    resizeMode="contain"
-                />
-            )}
-            {!image && !isLast && (
-                <View style={styles.stepImagePlaceholder}>
-                    <Text style={styles.stepPlaceholderIcon}>✓</Text>
+                <View style={styles.stepImageContainer}>
+                    <Image
+                        source={image}
+                        style={styles.stepImage}
+                        resizeMode="contain"
+                    />
                 </View>
+            )}
+            {!image && isLast && (
+                <LinearGradient
+                    colors={GRADIENTS.success}
+                    style={styles.stepImagePlaceholder}
+                >
+                    <Text style={styles.stepPlaceholderIcon}>✓</Text>
+                </LinearGradient>
             )}
             <Text style={styles.stepTitle}>{title}</Text>
             <Text style={styles.stepDescription}>{description}</Text>
@@ -212,68 +281,88 @@ const styles = StyleSheet.create({
         minHeight: height * 0.9,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: 20,
-        paddingTop: 40,
+        paddingHorizontal: 24,
+        paddingTop: 60,
     },
     imageContainer: {
-        width: width * 0.8,
-        height: width * 0.8,
-        maxWidth: 400,
-        maxHeight: 400,
-        marginBottom: 30,
+        width: width * 0.75,
+        height: width * 0.75,
+        maxWidth: 350,
+        maxHeight: 350,
+        marginBottom: 24,
     },
-    heroImage: {
+    imageGlow: {
         width: '100%',
         height: '100%',
+        borderRadius: 200,
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...SHADOWS.large,
+    },
+    heroImage: {
+        width: '85%',
+        height: '85%',
+    },
+    badgeContainer: {
+        marginBottom: 20,
+    },
+    premiumBadge: {
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: BORDER_RADIUS.full,
+    },
+    premiumBadgeText: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: '800',
+        letterSpacing: 2,
     },
     title: {
-        fontSize: 48,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 44,
+        fontWeight: '800',
+        color: COLORS.text.primary,
         textAlign: 'center',
-        marginBottom: 20,
-        lineHeight: 56,
-        textShadowColor: 'rgba(0, 0, 0, 0.3)',
-        textShadowOffset: { width: 0, height: 4 },
-        textShadowRadius: 10,
+        marginBottom: 16,
+        lineHeight: 52,
+        letterSpacing: -1,
+    },
+    titleAccent: {
+        color: COLORS.primary.main,
     },
     subtitle: {
-        fontSize: 18,
-        color: '#b8b8d1',
+        fontSize: 17,
+        color: COLORS.text.secondary,
         textAlign: 'center',
-        marginBottom: 40,
-        maxWidth: 600,
-        lineHeight: 28,
-        paddingHorizontal: 20,
+        marginBottom: 36,
+        maxWidth: 500,
+        lineHeight: 26,
+        paddingHorizontal: 16,
     },
     buttonContainer: {
         width: '100%',
-        maxWidth: 320,
-    },
-    ctaButton: {
-        backgroundColor: '#fff',
-        paddingVertical: 18,
-        shadowColor: '#fff',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.3,
-        shadowRadius: 16,
-        elevation: 12,
-    },
-    ctaText: {
-        color: '#302b63',
-        fontSize: 18,
-        fontWeight: 'bold',
+        maxWidth: 300,
     },
     featuresSection: {
         paddingHorizontal: 20,
         paddingVertical: 60,
     },
+    sectionHeader: {
+        alignItems: 'center',
+        marginBottom: 40,
+    },
+    sectionLabel: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: COLORS.primary.main,
+        letterSpacing: 2,
+        marginBottom: 8,
+    },
     sectionTitle: {
         fontSize: 32,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontWeight: '800',
+        color: COLORS.text.primary,
         textAlign: 'center',
-        marginBottom: 40,
+        letterSpacing: -0.5,
     },
     featuresGrid: {
         flexDirection: 'row',
@@ -285,27 +374,34 @@ const styles = StyleSheet.create({
     },
     featureCard: {
         width: '48%',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderRadius: 20,
-        padding: 24,
-        marginBottom: 20,
+        backgroundColor: COLORS.background.glass,
+        borderRadius: BORDER_RADIUS.xl,
+        padding: 20,
+        marginBottom: 16,
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
-        minHeight: 180,
+        borderColor: COLORS.background.glassBorder,
+        minHeight: 200,
     },
-    featureIcon: {
-        fontSize: 48,
+    featureIconWrapper: {
+        width: 56,
+        height: 56,
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
         marginBottom: 16,
     },
+    featureIcon: {
+        fontSize: 28,
+    },
     featureTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 16,
+        fontWeight: '700',
+        color: COLORS.text.primary,
         marginBottom: 8,
     },
     featureDescription: {
-        fontSize: 14,
-        color: '#b8b8d1',
+        fontSize: 13,
+        color: COLORS.text.secondary,
         lineHeight: 20,
     },
     howItWorksSection: {
@@ -319,80 +415,116 @@ const styles = StyleSheet.create({
     },
     stepCard: {
         flexDirection: 'row',
-        marginBottom: 40,
+        marginBottom: 24,
         alignItems: 'flex-start',
     },
-    stepNumber: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: 'rgba(76, 102, 159, 0.3)',
-        borderWidth: 2,
-        borderColor: '#4c669f',
+    stepNumberContainer: {
         alignItems: 'center',
-        justifyContent: 'center',
         marginRight: 20,
     },
+    stepNumber: {
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...SHADOWS.medium,
+    },
+    stepLine: {
+        width: 2,
+        flex: 1,
+        minHeight: 120,
+        backgroundColor: COLORS.background.glassBorder,
+        marginTop: 8,
+    },
     stepNumberText: {
-        fontSize: 24,
-        fontWeight: 'bold',
+        fontSize: 20,
+        fontWeight: '800',
         color: '#fff',
     },
     stepContent: {
         flex: 1,
+        paddingTop: 4,
+    },
+    stepImageContainer: {
+        width: '100%',
+        height: 140,
+        marginBottom: 16,
+        borderRadius: BORDER_RADIUS.lg,
+        backgroundColor: COLORS.background.glass,
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+        overflow: 'hidden',
     },
     stepImage: {
         width: '100%',
-        height: 150,
-        marginBottom: 16,
-        borderRadius: 12,
+        height: '100%',
     },
     stepImagePlaceholder: {
         width: '100%',
-        height: 150,
+        height: 140,
         marginBottom: 16,
-        borderRadius: 12,
-        backgroundColor: 'rgba(76, 175, 80, 0.2)',
+        borderRadius: BORDER_RADIUS.lg,
         alignItems: 'center',
         justifyContent: 'center',
     },
     stepPlaceholderIcon: {
-        fontSize: 60,
-        color: '#4CAF50',
+        fontSize: 48,
+        color: '#fff',
     },
     stepTitle: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 20,
+        fontWeight: '700',
+        color: COLORS.text.primary,
         marginBottom: 8,
     },
     stepDescription: {
-        fontSize: 16,
-        color: '#b8b8d1',
-        lineHeight: 24,
+        fontSize: 15,
+        color: COLORS.text.secondary,
+        lineHeight: 22,
     },
     finalCTA: {
         paddingHorizontal: 20,
-        paddingVertical: 80,
-        alignItems: 'center',
+        paddingVertical: 40,
     },
-    finalCTATitle: {
-        fontSize: 36,
-        fontWeight: 'bold',
-        color: '#fff',
-        textAlign: 'center',
+    finalCTACard: {
+        padding: 40,
+        borderRadius: BORDER_RADIUS.xxl,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: COLORS.background.glassBorder,
+    },
+    finalCTAEmoji: {
+        fontSize: 48,
         marginBottom: 16,
     },
-    finalCTASubtitle: {
-        fontSize: 18,
-        color: '#b8b8d1',
+    finalCTATitle: {
+        fontSize: 32,
+        fontWeight: '800',
+        color: COLORS.text.primary,
         textAlign: 'center',
-        marginBottom: 32,
+        marginBottom: 12,
+        letterSpacing: -0.5,
     },
-    finalCTAButton: {
-        width: 280,
-        backgroundColor: '#4CAF50',
-        paddingVertical: 18,
+    finalCTASubtitle: {
+        fontSize: 16,
+        color: COLORS.text.secondary,
+        textAlign: 'center',
+        marginBottom: 28,
+    },
+    footer: {
+        paddingVertical: 40,
+        alignItems: 'center',
+    },
+    footerText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: COLORS.text.muted,
+        marginBottom: 4,
+    },
+    footerSubtext: {
+        fontSize: 12,
+        color: COLORS.text.muted,
     },
 });
 
